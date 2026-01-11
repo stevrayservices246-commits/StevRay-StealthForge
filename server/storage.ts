@@ -1,29 +1,180 @@
-import { type User, type InsertUser } from "@shared/schema";
+import {
+  type User,
+  type InsertUser,
+  type RevenueStream,
+  type InsertRevenueStream,
+  type RevenueMetric,
+  type InsertRevenueMetric,
+  type VAProfile,
+  type InsertVAProfile,
+  type VATask,
+  type InsertVATask,
+  type PaymentAccount,
+  type InsertPaymentAccount,
+  type PaymentEvent,
+  type InsertPaymentEvent,
+  type AutomationTask,
+  type InsertAutomationTask,
+  type BackupJob,
+  type InsertBackupJob,
+  type DashboardStats,
+  type KPISummary,
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
+  // Users
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+
+  // Revenue Streams
+  getRevenueStreams(): Promise<RevenueStream[]>;
+  getRevenueStream(id: string): Promise<RevenueStream | undefined>;
+  createRevenueStream(stream: InsertRevenueStream): Promise<RevenueStream>;
+  updateRevenueStream(id: string, data: Partial<RevenueStream>): Promise<RevenueStream | undefined>;
+  toggleRevenueStreamAutomation(id: string): Promise<RevenueStream | undefined>;
+
+  // Revenue Metrics
+  getRevenueMetrics(streamId?: string): Promise<RevenueMetric[]>;
+  createRevenueMetric(metric: InsertRevenueMetric): Promise<RevenueMetric>;
+
+  // VA Profiles
+  getVAProfiles(): Promise<VAProfile[]>;
+  getVAProfile(id: string): Promise<VAProfile | undefined>;
+  createVAProfile(profile: InsertVAProfile): Promise<VAProfile>;
+  updateVAProfile(id: string, data: Partial<VAProfile>): Promise<VAProfile | undefined>;
+
+  // VA Tasks
+  getVATasks(): Promise<VATask[]>;
+  getVATask(id: string): Promise<VATask | undefined>;
+  createVATask(task: InsertVATask): Promise<VATask>;
+  updateVATask(id: string, data: Partial<VATask>): Promise<VATask | undefined>;
+
+  // Payment Accounts
+  getPaymentAccounts(): Promise<PaymentAccount[]>;
+  getPaymentAccount(id: string): Promise<PaymentAccount | undefined>;
+  createPaymentAccount(account: InsertPaymentAccount): Promise<PaymentAccount>;
+  updatePaymentAccount(id: string, data: Partial<PaymentAccount>): Promise<PaymentAccount | undefined>;
+
+  // Payment Events
+  getPaymentEvents(): Promise<PaymentEvent[]>;
+  createPaymentEvent(event: InsertPaymentEvent): Promise<PaymentEvent>;
+
+  // Automation Tasks
+  getAutomationTasks(): Promise<AutomationTask[]>;
+  getAutomationTask(id: string): Promise<AutomationTask | undefined>;
+  createAutomationTask(task: InsertAutomationTask): Promise<AutomationTask>;
+  updateAutomationTask(id: string, data: Partial<AutomationTask>): Promise<AutomationTask | undefined>;
+  runAutomationTask(id: string): Promise<AutomationTask | undefined>;
+
+  // Backup Jobs
+  getBackupJobs(): Promise<BackupJob[]>;
+  getBackupJob(id: string): Promise<BackupJob | undefined>;
+  createBackupJob(job: InsertBackupJob): Promise<BackupJob>;
+  updateBackupJob(id: string, data: Partial<BackupJob>): Promise<BackupJob | undefined>;
+  runBackupJob(id: string): Promise<BackupJob | undefined>;
+
+  // Dashboard
+  getDashboardStats(): Promise<DashboardStats>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private revenueStreams: Map<string, RevenueStream>;
+  private revenueMetrics: Map<string, RevenueMetric>;
+  private vaProfiles: Map<string, VAProfile>;
+  private vaTasks: Map<string, VATask>;
+  private paymentAccounts: Map<string, PaymentAccount>;
+  private paymentEvents: Map<string, PaymentEvent>;
+  private automationTasks: Map<string, AutomationTask>;
+  private backupJobs: Map<string, BackupJob>;
 
   constructor() {
     this.users = new Map();
+    this.revenueStreams = new Map();
+    this.revenueMetrics = new Map();
+    this.vaProfiles = new Map();
+    this.vaTasks = new Map();
+    this.paymentAccounts = new Map();
+    this.paymentEvents = new Map();
+    this.automationTasks = new Map();
+    this.backupJobs = new Map();
+
+    this.seedData();
   }
 
+  private seedData() {
+    // Seed revenue streams
+    const streams: InsertRevenueStream[] = [
+      { name: "TechBlog Network", type: "content_sites", monthlyRevenue: 45000, automationEnabled: true, status: "active" },
+      { name: "QuickTools SaaS", type: "micro_saas", monthlyRevenue: 28000, automationEnabled: true, status: "active" },
+      { name: "Affiliate Empire", type: "affiliate_marketing", monthlyRevenue: 62000, automationEnabled: true, status: "active" },
+      { name: "Template Store", type: "digital_assets", monthlyRevenue: 18000, automationEnabled: true, status: "active" },
+      { name: "Dropship Central", type: "ecommerce", monthlyRevenue: 35000, automationEnabled: false, status: "paused" },
+    ];
+    streams.forEach((s) => this.createRevenueStream(s));
+
+    // Seed VA profiles
+    const profiles: InsertVAProfile[] = [
+      { name: "Alex Rivera", role: "Content Manager", hourlyRate: 25, hoursWorked: 160, tasksCompleted: 45, rating: 4.9, status: "active" },
+      { name: "Jordan Chen", role: "SEO Specialist", hourlyRate: 30, hoursWorked: 120, tasksCompleted: 32, rating: 4.8, status: "active" },
+      { name: "Sam Wilson", role: "Social Media", hourlyRate: 20, hoursWorked: 80, tasksCompleted: 28, rating: 4.7, status: "away" },
+      { name: "Casey Brown", role: "Customer Support", hourlyRate: 18, hoursWorked: 200, tasksCompleted: 156, rating: 4.9, status: "active" },
+    ];
+    profiles.forEach((p) => this.createVAProfile(p));
+
+    // Seed VA tasks
+    const tasks: InsertVATask[] = [
+      { title: "Write 5 blog posts", description: "Create SEO-optimized content for TechBlog", priority: "high", status: "in_progress", dueDate: "2026-01-15" },
+      { title: "Update product listings", description: "Refresh descriptions and images", priority: "medium", status: "pending", dueDate: "2026-01-18" },
+      { title: "Respond to customer emails", description: "Clear support inbox", priority: "high", status: "in_progress", dueDate: "2026-01-12" },
+      { title: "Audit affiliate links", description: "Check all links are working", priority: "low", status: "completed", dueDate: "2026-01-10" },
+      { title: "Social media scheduling", description: "Plan next week content", priority: "medium", status: "pending", dueDate: "2026-01-14" },
+    ];
+    tasks.forEach((t) => this.createVATask(t));
+
+    // Seed payment accounts and capture their IDs
+    const paypalAccount = this.createPaymentAccountSync({ provider: "paypal", accountEmail: "business@example.com", isActive: true, balance: 24500 });
+    const googleAccount = this.createPaymentAccountSync({ provider: "google_wallet", accountEmail: "payments@example.com", isActive: true, balance: 8200 });
+
+    // Seed payment events with correct account IDs
+    const events: InsertPaymentEvent[] = [
+      { accountId: paypalAccount.id, type: "payment", amount: 1250, currency: "USD", status: "completed", timestamp: "2026-01-11 14:30" },
+      { accountId: paypalAccount.id, type: "payment", amount: 890, currency: "USD", status: "completed", timestamp: "2026-01-11 12:15" },
+      { accountId: googleAccount.id, type: "payout", amount: 5000, currency: "USD", status: "completed", timestamp: "2026-01-10 09:00" },
+      { accountId: paypalAccount.id, type: "payment", amount: 2100, currency: "USD", status: "pending", timestamp: "2026-01-11 16:45" },
+      { accountId: paypalAccount.id, type: "refund", amount: 150, currency: "USD", status: "completed", timestamp: "2026-01-09 11:20" },
+    ];
+    events.forEach((e) => this.createPaymentEvent(e));
+
+    // Seed automation tasks
+    const autoTasks: InsertAutomationTask[] = [
+      { name: "Content Publishing", type: "content_publishing", schedule: "0 */6 * * *", isEnabled: true, status: "completed", lastRun: "2026-01-11 12:00", nextRun: "2026-01-11 18:00" },
+      { name: "Affiliate Link Check", type: "affiliate_check", schedule: "0 0 * * *", isEnabled: true, status: "idle", lastRun: "2026-01-11 00:00", nextRun: "2026-01-12 00:00" },
+      { name: "Inventory Sync", type: "inventory_sync", schedule: "*/15 * * * *", isEnabled: true, status: "running", lastRun: "2026-01-11 16:30", nextRun: "2026-01-11 16:45" },
+      { name: "Google Sheets Sync", type: "sheets_sync", schedule: "0 * * * *", isEnabled: true, status: "completed", lastRun: "2026-01-11 16:00", nextRun: "2026-01-11 17:00" },
+      { name: "Revenue Report", type: "report_generation", schedule: "0 0 * * 0", isEnabled: false, status: "idle", lastRun: "2026-01-05 00:00", nextRun: "2026-01-12 00:00" },
+    ];
+    autoTasks.forEach((t) => this.createAutomationTask(t));
+
+    // Seed backup jobs
+    const backups: InsertBackupJob[] = [
+      { name: "Database Backup", type: "database", schedule: "0 0 * * *", isEnabled: true, status: "completed", lastBackup: "2026-01-11 00:00", nextBackup: "2026-01-12 00:00", size: "1.2GB" },
+      { name: "Files Backup", type: "files", schedule: "0 0 * * 0", isEnabled: true, status: "idle", lastBackup: "2026-01-05 00:00", nextBackup: "2026-01-12 00:00", size: "4.8GB" },
+      { name: "Full System Backup", type: "full", schedule: "0 0 1 * *", isEnabled: true, status: "idle", lastBackup: "2026-01-01 00:00", nextBackup: "2026-02-01 00:00", size: "12.5GB" },
+    ];
+    backups.forEach((b) => this.createBackupJob(b));
+  }
+
+  // Users
   async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+      (user) => user.username === username
     );
   }
 
@@ -32,6 +183,357 @@ export class MemStorage implements IStorage {
     const user: User = { ...insertUser, id };
     this.users.set(id, user);
     return user;
+  }
+
+  // Revenue Streams
+  async getRevenueStreams(): Promise<RevenueStream[]> {
+    return Array.from(this.revenueStreams.values());
+  }
+
+  async getRevenueStream(id: string): Promise<RevenueStream | undefined> {
+    return this.revenueStreams.get(id);
+  }
+
+  async createRevenueStream(stream: InsertRevenueStream): Promise<RevenueStream> {
+    const id = randomUUID();
+    const newStream: RevenueStream = {
+      id,
+      name: stream.name,
+      type: stream.type,
+      status: stream.status || "active",
+      monthlyRevenue: stream.monthlyRevenue || 0,
+      automationEnabled: stream.automationEnabled ?? true,
+      config: stream.config || null,
+    };
+    this.revenueStreams.set(id, newStream);
+    return newStream;
+  }
+
+  async updateRevenueStream(id: string, data: Partial<RevenueStream>): Promise<RevenueStream | undefined> {
+    const stream = this.revenueStreams.get(id);
+    if (!stream) return undefined;
+    const updated = { ...stream, ...data };
+    this.revenueStreams.set(id, updated);
+    return updated;
+  }
+
+  async toggleRevenueStreamAutomation(id: string): Promise<RevenueStream | undefined> {
+    const stream = this.revenueStreams.get(id);
+    if (!stream) return undefined;
+    const updated = { ...stream, automationEnabled: !stream.automationEnabled };
+    this.revenueStreams.set(id, updated);
+    return updated;
+  }
+
+  // Revenue Metrics
+  async getRevenueMetrics(streamId?: string): Promise<RevenueMetric[]> {
+    const metrics = Array.from(this.revenueMetrics.values());
+    if (streamId) {
+      return metrics.filter((m) => m.streamId === streamId);
+    }
+    return metrics;
+  }
+
+  async createRevenueMetric(metric: InsertRevenueMetric): Promise<RevenueMetric> {
+    const id = randomUUID();
+    const newMetric: RevenueMetric = {
+      id,
+      streamId: metric.streamId,
+      date: metric.date,
+      revenue: metric.revenue || 0,
+      visitors: metric.visitors || 0,
+      conversions: metric.conversions || 0,
+    };
+    this.revenueMetrics.set(id, newMetric);
+    return newMetric;
+  }
+
+  // VA Profiles
+  async getVAProfiles(): Promise<VAProfile[]> {
+    return Array.from(this.vaProfiles.values());
+  }
+
+  async getVAProfile(id: string): Promise<VAProfile | undefined> {
+    return this.vaProfiles.get(id);
+  }
+
+  async createVAProfile(profile: InsertVAProfile): Promise<VAProfile> {
+    const id = randomUUID();
+    const newProfile: VAProfile = {
+      id,
+      name: profile.name,
+      role: profile.role,
+      status: profile.status || "active",
+      hourlyRate: profile.hourlyRate || 0,
+      hoursWorked: profile.hoursWorked || 0,
+      tasksCompleted: profile.tasksCompleted || 0,
+      rating: profile.rating || 5,
+    };
+    this.vaProfiles.set(id, newProfile);
+    return newProfile;
+  }
+
+  async updateVAProfile(id: string, data: Partial<VAProfile>): Promise<VAProfile | undefined> {
+    const profile = this.vaProfiles.get(id);
+    if (!profile) return undefined;
+    const updated = { ...profile, ...data };
+    this.vaProfiles.set(id, updated);
+    return updated;
+  }
+
+  // VA Tasks
+  async getVATasks(): Promise<VATask[]> {
+    return Array.from(this.vaTasks.values());
+  }
+
+  async getVATask(id: string): Promise<VATask | undefined> {
+    return this.vaTasks.get(id);
+  }
+
+  async createVATask(task: InsertVATask): Promise<VATask> {
+    const id = randomUUID();
+    const newTask: VATask = {
+      id,
+      title: task.title,
+      description: task.description || null,
+      assigneeId: task.assigneeId || null,
+      status: task.status || "pending",
+      priority: task.priority || "medium",
+      dueDate: task.dueDate || null,
+      streamId: task.streamId || null,
+    };
+    this.vaTasks.set(id, newTask);
+    return newTask;
+  }
+
+  async updateVATask(id: string, data: Partial<VATask>): Promise<VATask | undefined> {
+    const task = this.vaTasks.get(id);
+    if (!task) return undefined;
+    const updated = { ...task, ...data };
+    this.vaTasks.set(id, updated);
+    return updated;
+  }
+
+  // Payment Accounts
+  async getPaymentAccounts(): Promise<PaymentAccount[]> {
+    return Array.from(this.paymentAccounts.values());
+  }
+
+  async getPaymentAccount(id: string): Promise<PaymentAccount | undefined> {
+    return this.paymentAccounts.get(id);
+  }
+
+  // Sync version for seeding
+  private createPaymentAccountSync(account: InsertPaymentAccount): PaymentAccount {
+    const id = randomUUID();
+    const newAccount: PaymentAccount = {
+      id,
+      provider: account.provider,
+      accountEmail: account.accountEmail,
+      isActive: account.isActive ?? true,
+      balance: account.balance || 0,
+    };
+    this.paymentAccounts.set(id, newAccount);
+    return newAccount;
+  }
+
+  async createPaymentAccount(account: InsertPaymentAccount): Promise<PaymentAccount> {
+    return this.createPaymentAccountSync(account);
+  }
+
+  async updatePaymentAccount(id: string, data: Partial<PaymentAccount>): Promise<PaymentAccount | undefined> {
+    const account = this.paymentAccounts.get(id);
+    if (!account) return undefined;
+    const updated = { ...account, ...data };
+    this.paymentAccounts.set(id, updated);
+    return updated;
+  }
+
+  // Payment Events
+  async getPaymentEvents(): Promise<PaymentEvent[]> {
+    return Array.from(this.paymentEvents.values());
+  }
+
+  async createPaymentEvent(event: InsertPaymentEvent): Promise<PaymentEvent> {
+    const id = randomUUID();
+    const newEvent: PaymentEvent = {
+      id,
+      accountId: event.accountId,
+      type: event.type,
+      amount: event.amount,
+      currency: event.currency || "USD",
+      status: event.status || "completed",
+      timestamp: event.timestamp,
+      streamId: event.streamId || null,
+    };
+    this.paymentEvents.set(id, newEvent);
+    return newEvent;
+  }
+
+  // Automation Tasks
+  async getAutomationTasks(): Promise<AutomationTask[]> {
+    return Array.from(this.automationTasks.values());
+  }
+
+  async getAutomationTask(id: string): Promise<AutomationTask | undefined> {
+    return this.automationTasks.get(id);
+  }
+
+  async createAutomationTask(task: InsertAutomationTask): Promise<AutomationTask> {
+    const id = randomUUID();
+    const newTask: AutomationTask = {
+      id,
+      name: task.name,
+      type: task.type,
+      schedule: task.schedule,
+      isEnabled: task.isEnabled ?? true,
+      lastRun: task.lastRun || null,
+      nextRun: task.nextRun || null,
+      status: task.status || "idle",
+      config: task.config || null,
+    };
+    this.automationTasks.set(id, newTask);
+    return newTask;
+  }
+
+  async updateAutomationTask(id: string, data: Partial<AutomationTask>): Promise<AutomationTask | undefined> {
+    const task = this.automationTasks.get(id);
+    if (!task) return undefined;
+    const updated = { ...task, ...data };
+    this.automationTasks.set(id, updated);
+    return updated;
+  }
+
+  async runAutomationTask(id: string): Promise<AutomationTask | undefined> {
+    const task = this.automationTasks.get(id);
+    if (!task) return undefined;
+    const now = new Date().toISOString().replace("T", " ").slice(0, 16);
+    const updated = {
+      ...task,
+      status: "running",
+      lastRun: now,
+    };
+    this.automationTasks.set(id, updated);
+
+    // Simulate task completion after 3 seconds
+    setTimeout(() => {
+      const current = this.automationTasks.get(id);
+      if (current && current.status === "running") {
+        this.automationTasks.set(id, { ...current, status: "completed" });
+      }
+    }, 3000);
+
+    return updated;
+  }
+
+  // Backup Jobs
+  async getBackupJobs(): Promise<BackupJob[]> {
+    return Array.from(this.backupJobs.values());
+  }
+
+  async getBackupJob(id: string): Promise<BackupJob | undefined> {
+    return this.backupJobs.get(id);
+  }
+
+  async createBackupJob(job: InsertBackupJob): Promise<BackupJob> {
+    const id = randomUUID();
+    const newJob: BackupJob = {
+      id,
+      name: job.name,
+      type: job.type,
+      schedule: job.schedule,
+      isEnabled: job.isEnabled ?? true,
+      lastBackup: job.lastBackup || null,
+      nextBackup: job.nextBackup || null,
+      status: job.status || "idle",
+      size: job.size || null,
+    };
+    this.backupJobs.set(id, newJob);
+    return newJob;
+  }
+
+  async updateBackupJob(id: string, data: Partial<BackupJob>): Promise<BackupJob | undefined> {
+    const job = this.backupJobs.get(id);
+    if (!job) return undefined;
+    const updated = { ...job, ...data };
+    this.backupJobs.set(id, updated);
+    return updated;
+  }
+
+  async runBackupJob(id: string): Promise<BackupJob | undefined> {
+    const job = this.backupJobs.get(id);
+    if (!job) return undefined;
+    const now = new Date().toISOString().replace("T", " ").slice(0, 16);
+    const updated = {
+      ...job,
+      status: "running",
+      lastBackup: now,
+    };
+    this.backupJobs.set(id, updated);
+
+    // Simulate backup completion after 5 seconds
+    setTimeout(() => {
+      const current = this.backupJobs.get(id);
+      if (current && current.status === "running") {
+        this.backupJobs.set(id, { ...current, status: "completed" });
+      }
+    }, 5000);
+
+    return updated;
+  }
+
+  // Dashboard
+  async getDashboardStats(): Promise<DashboardStats> {
+    const streams = await this.getRevenueStreams();
+    const profiles = await this.getVAProfiles();
+    const tasks = await this.getAutomationTasks();
+
+    const totalRevenue = streams.reduce((sum, s) => sum + s.monthlyRevenue, 0);
+    const activeStreams = streams.filter((s) => s.status === "active").length;
+    const enabledAutomation = tasks.filter((t) => t.isEnabled).length;
+    const totalAutomation = tasks.length;
+    const automationUptime = totalAutomation > 0 ? Math.round((enabledAutomation / totalAutomation) * 100) : 0;
+
+    const avgRating = profiles.length > 0
+      ? profiles.reduce((sum, p) => sum + p.rating, 0) / profiles.length
+      : 0;
+    const vaPerformance = Math.round(avgRating * 20);
+
+    const kpis: KPISummary = {
+      totalRevenue,
+      activeStreams,
+      automationUptime,
+      vaPerformance,
+      revenueChange: 12.5,
+      streamsChange: 0,
+      uptimeChange: 2.3,
+      performanceChange: 1.8,
+    };
+
+    const revenueByStream = streams.map((s) => ({
+      type: s.type,
+      revenue: s.monthlyRevenue,
+    }));
+
+    const recentActivity = [
+      { id: "1", type: "revenue", message: "Received $1,250 from TechBlog Network", timestamp: "2 hours ago" },
+      { id: "2", type: "automation", message: "Content Publishing task completed", timestamp: "4 hours ago" },
+      { id: "3", type: "va", message: "Alex completed 3 blog posts", timestamp: "6 hours ago" },
+      { id: "4", type: "backup", message: "Database backup completed successfully", timestamp: "12 hours ago" },
+      { id: "5", type: "success", message: "Google Sheets sync completed", timestamp: "1 day ago" },
+    ];
+
+    const revenueHistory = Array.from({ length: 30 }).map((_, i) => ({
+      date: new Date(Date.now() - (29 - i) * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      revenue: Math.floor(Math.random() * 50000) + 30000,
+    }));
+
+    return {
+      kpis,
+      revenueByStream,
+      recentActivity,
+      revenueHistory,
+    };
   }
 }
 

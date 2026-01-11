@@ -1,16 +1,370 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import {
+  insertRevenueStreamSchema,
+  insertVAProfileSchema,
+  insertVATaskSchema,
+  insertPaymentAccountSchema,
+  insertPaymentEventSchema,
+  insertAutomationTaskSchema,
+  insertBackupJobSchema,
+} from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Dashboard
+  app.get("/api/dashboard/stats", async (req, res) => {
+    try {
+      const stats = await storage.getDashboardStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Revenue Streams
+  app.get("/api/revenue-streams", async (req, res) => {
+    try {
+      const streams = await storage.getRevenueStreams();
+      res.json(streams);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch revenue streams" });
+    }
+  });
+
+  app.get("/api/revenue-streams/:id", async (req, res) => {
+    try {
+      const stream = await storage.getRevenueStream(req.params.id);
+      if (!stream) {
+        return res.status(404).json({ message: "Revenue stream not found" });
+      }
+      res.json(stream);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch revenue stream" });
+    }
+  });
+
+  app.post("/api/revenue-streams", async (req, res) => {
+    try {
+      const parsed = insertRevenueStreamSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const stream = await storage.createRevenueStream(parsed.data);
+      res.status(201).json(stream);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create revenue stream" });
+    }
+  });
+
+  app.patch("/api/revenue-streams/:id", async (req, res) => {
+    try {
+      const stream = await storage.updateRevenueStream(req.params.id, req.body);
+      if (!stream) {
+        return res.status(404).json({ message: "Revenue stream not found" });
+      }
+      res.json(stream);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update revenue stream" });
+    }
+  });
+
+  app.patch("/api/revenue-streams/:id/toggle", async (req, res) => {
+    try {
+      const stream = await storage.toggleRevenueStreamAutomation(req.params.id);
+      if (!stream) {
+        return res.status(404).json({ message: "Revenue stream not found" });
+      }
+      res.json(stream);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to toggle automation" });
+    }
+  });
+
+  // VA Profiles
+  app.get("/api/va-profiles", async (req, res) => {
+    try {
+      const profiles = await storage.getVAProfiles();
+      res.json(profiles);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch VA profiles" });
+    }
+  });
+
+  app.get("/api/va-profiles/:id", async (req, res) => {
+    try {
+      const profile = await storage.getVAProfile(req.params.id);
+      if (!profile) {
+        return res.status(404).json({ message: "VA profile not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch VA profile" });
+    }
+  });
+
+  app.post("/api/va-profiles", async (req, res) => {
+    try {
+      const parsed = insertVAProfileSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const profile = await storage.createVAProfile(parsed.data);
+      res.status(201).json(profile);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create VA profile" });
+    }
+  });
+
+  app.patch("/api/va-profiles/:id", async (req, res) => {
+    try {
+      const profile = await storage.updateVAProfile(req.params.id, req.body);
+      if (!profile) {
+        return res.status(404).json({ message: "VA profile not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update VA profile" });
+    }
+  });
+
+  // VA Tasks
+  app.get("/api/va-tasks", async (req, res) => {
+    try {
+      const tasks = await storage.getVATasks();
+      res.json(tasks);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch VA tasks" });
+    }
+  });
+
+  app.get("/api/va-tasks/:id", async (req, res) => {
+    try {
+      const task = await storage.getVATask(req.params.id);
+      if (!task) {
+        return res.status(404).json({ message: "VA task not found" });
+      }
+      res.json(task);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch VA task" });
+    }
+  });
+
+  app.post("/api/va-tasks", async (req, res) => {
+    try {
+      const parsed = insertVATaskSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const task = await storage.createVATask(parsed.data);
+      res.status(201).json(task);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create VA task" });
+    }
+  });
+
+  app.patch("/api/va-tasks/:id", async (req, res) => {
+    try {
+      const task = await storage.updateVATask(req.params.id, req.body);
+      if (!task) {
+        return res.status(404).json({ message: "VA task not found" });
+      }
+      res.json(task);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update VA task" });
+    }
+  });
+
+  // Payment Accounts
+  app.get("/api/payment-accounts", async (req, res) => {
+    try {
+      const accounts = await storage.getPaymentAccounts();
+      res.json(accounts);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch payment accounts" });
+    }
+  });
+
+  app.get("/api/payment-accounts/:id", async (req, res) => {
+    try {
+      const account = await storage.getPaymentAccount(req.params.id);
+      if (!account) {
+        return res.status(404).json({ message: "Payment account not found" });
+      }
+      res.json(account);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch payment account" });
+    }
+  });
+
+  app.post("/api/payment-accounts", async (req, res) => {
+    try {
+      const parsed = insertPaymentAccountSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const account = await storage.createPaymentAccount(parsed.data);
+      res.status(201).json(account);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create payment account" });
+    }
+  });
+
+  app.patch("/api/payment-accounts/:id", async (req, res) => {
+    try {
+      const account = await storage.updatePaymentAccount(req.params.id, req.body);
+      if (!account) {
+        return res.status(404).json({ message: "Payment account not found" });
+      }
+      res.json(account);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update payment account" });
+    }
+  });
+
+  // Payment Events
+  app.get("/api/payment-events", async (req, res) => {
+    try {
+      const events = await storage.getPaymentEvents();
+      res.json(events);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch payment events" });
+    }
+  });
+
+  app.post("/api/payment-events", async (req, res) => {
+    try {
+      const parsed = insertPaymentEventSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const event = await storage.createPaymentEvent(parsed.data);
+      res.status(201).json(event);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create payment event" });
+    }
+  });
+
+  // Automation Tasks
+  app.get("/api/automation-tasks", async (req, res) => {
+    try {
+      const tasks = await storage.getAutomationTasks();
+      res.json(tasks);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch automation tasks" });
+    }
+  });
+
+  app.get("/api/automation-tasks/:id", async (req, res) => {
+    try {
+      const task = await storage.getAutomationTask(req.params.id);
+      if (!task) {
+        return res.status(404).json({ message: "Automation task not found" });
+      }
+      res.json(task);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch automation task" });
+    }
+  });
+
+  app.post("/api/automation-tasks", async (req, res) => {
+    try {
+      const parsed = insertAutomationTaskSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const task = await storage.createAutomationTask(parsed.data);
+      res.status(201).json(task);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create automation task" });
+    }
+  });
+
+  app.patch("/api/automation-tasks/:id", async (req, res) => {
+    try {
+      const task = await storage.updateAutomationTask(req.params.id, req.body);
+      if (!task) {
+        return res.status(404).json({ message: "Automation task not found" });
+      }
+      res.json(task);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update automation task" });
+    }
+  });
+
+  app.post("/api/automation-tasks/:id/run", async (req, res) => {
+    try {
+      const task = await storage.runAutomationTask(req.params.id);
+      if (!task) {
+        return res.status(404).json({ message: "Automation task not found" });
+      }
+      res.json(task);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to run automation task" });
+    }
+  });
+
+  // Backup Jobs
+  app.get("/api/backup-jobs", async (req, res) => {
+    try {
+      const jobs = await storage.getBackupJobs();
+      res.json(jobs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch backup jobs" });
+    }
+  });
+
+  app.get("/api/backup-jobs/:id", async (req, res) => {
+    try {
+      const job = await storage.getBackupJob(req.params.id);
+      if (!job) {
+        return res.status(404).json({ message: "Backup job not found" });
+      }
+      res.json(job);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch backup job" });
+    }
+  });
+
+  app.post("/api/backup-jobs", async (req, res) => {
+    try {
+      const parsed = insertBackupJobSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const job = await storage.createBackupJob(parsed.data);
+      res.status(201).json(job);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create backup job" });
+    }
+  });
+
+  app.patch("/api/backup-jobs/:id", async (req, res) => {
+    try {
+      const job = await storage.updateBackupJob(req.params.id, req.body);
+      if (!job) {
+        return res.status(404).json({ message: "Backup job not found" });
+      }
+      res.json(job);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update backup job" });
+    }
+  });
+
+  app.post("/api/backup-jobs/:id/run", async (req, res) => {
+    try {
+      const job = await storage.runBackupJob(req.params.id);
+      if (!job) {
+        return res.status(404).json({ message: "Backup job not found" });
+      }
+      res.json(job);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to run backup job" });
+    }
+  });
 
   return httpServer;
 }
