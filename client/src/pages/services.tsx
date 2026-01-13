@@ -18,6 +18,7 @@ import {
   Quote,
 } from "lucide-react";
 import { SiPaypal, SiGooglepay } from "react-icons/si";
+import logoImage from "@assets/PRIMARY_LOGO_1768329882280.png";
 
 const services = [
   {
@@ -109,13 +110,15 @@ export default function Services() {
       <div className="max-w-7xl mx-auto p-6 space-y-12">
         <header className="text-center space-y-6 py-12">
           <div className="flex justify-center">
-            <div className="w-20 h-20 rounded-xl bg-primary flex items-center justify-center shadow-lg">
-              <Shield className="w-10 h-10 text-primary-foreground" />
-            </div>
+            <img 
+              src={logoImage} 
+              alt="StevRay StealthForge" 
+              className="w-24 h-24 rounded-xl object-cover shadow-lg"
+            />
           </div>
           <div className="space-y-3">
             <h1 className="text-4xl md:text-5xl font-bold" data-testid="text-services-title">
-              AutoBiz Services
+              StevRay StealthForge
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               Premium automated business solutions designed to help you succeed. 
@@ -370,7 +373,7 @@ export default function Services() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4" />
-              <span>AutoBiz Services</span>
+              <span>StevRay StealthForge</span>
             </div>
             <div className="flex items-center gap-6">
               <span>Privacy Policy</span>

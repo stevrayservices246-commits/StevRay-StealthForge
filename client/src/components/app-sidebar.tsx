@@ -7,12 +7,12 @@ import {
   CreditCard,
   Database,
   Settings,
-  Shield,
   Route,
   Store,
   Lock,
   Unlock,
 } from "lucide-react";
+import logoImage from "@assets/PRIMARY_LOGO_1768329882280.png";
 import {
   Sidebar,
   SidebarContent,
@@ -55,12 +55,14 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="p-4 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
-            <Shield className="w-4 h-4 text-primary-foreground" />
-          </div>
+          <img 
+            src={logoImage} 
+            alt="StevRay StealthForge" 
+            className="w-8 h-8 rounded-md object-cover"
+          />
           <div className="flex flex-col">
             <span className="text-sm font-semibold text-sidebar-foreground">
-              AutoBiz
+              StevRay StealthForge
             </span>
             <span className="text-xs text-muted-foreground">
               {isAdmin ? "Admin Panel" : "Customer Portal"}
