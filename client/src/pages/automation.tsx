@@ -54,16 +54,48 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
+// Bot categories for organizing automation tasks
+const botCategories = {
+  core: { label: "Core Bots", color: "bg-blue-500" },
+  acquisition: { label: "Acquisition Bots", color: "bg-green-500" },
+  operations: { label: "Operations Bots", color: "bg-yellow-500" },
+  monetization: { label: "Monetization Bots", color: "bg-purple-500" },
+  intelligence: { label: "Intelligence Bots", color: "bg-red-500" },
+};
+
 const taskTypes = [
-  { value: "content_publishing", label: "Content Publishing" },
-  { value: "affiliate_check", label: "Affiliate Link Check" },
-  { value: "inventory_sync", label: "Inventory Sync" },
-  { value: "revenue_tracking", label: "Revenue Tracking" },
-  { value: "sheets_sync", label: "Google Sheets Sync" },
-  { value: "payment_reconciliation", label: "Payment Reconciliation" },
-  { value: "backup", label: "Backup" },
-  { value: "report_generation", label: "Report Generation" },
+  // Core Bots
+  { value: "content_publishing", label: "Content Publishing", category: "core" },
+  { value: "affiliate_check", label: "Affiliate Link Check", category: "core" },
+  { value: "inventory_sync", label: "Inventory Sync", category: "core" },
+  { value: "sheets_sync", label: "Google Sheets Sync", category: "core" },
+  { value: "report_generation", label: "Report Generation", category: "core" },
+  // Acquisition Bots
+  { value: "content_syndication", label: "Content Syndication", category: "acquisition" },
+  { value: "ads_optimizer", label: "Ads Optimizer", category: "acquisition" },
+  { value: "supplier_crawler", label: "Supplier Crawler", category: "acquisition" },
+  { value: "data_harvester", label: "Data Harvester", category: "acquisition" },
+  // Operations Bots
+  { value: "product_ingestion", label: "Product Ingestion", category: "operations" },
+  { value: "lead_scoring", label: "Lead Scoring", category: "operations" },
+  { value: "contract_management", label: "Contract Manager", category: "operations" },
+  { value: "compliance_checker", label: "Compliance Checker", category: "operations" },
+  // Monetization Bots
+  { value: "pricing_optimizer", label: "Pricing Optimizer", category: "monetization" },
+  { value: "payment_reconciliation", label: "Payment Reconciliation", category: "monetization" },
+  { value: "affiliate_payout", label: "Affiliate Payout", category: "monetization" },
+  { value: "subscription_renewal", label: "Subscription Renewal", category: "monetization" },
+  // Intelligence Bots
+  { value: "anomaly_detection", label: "Anomaly Detection", category: "intelligence" },
+  { value: "churn_predictor", label: "Churn Predictor", category: "intelligence" },
+  { value: "capacity_planner", label: "Capacity Planner", category: "intelligence" },
 ];
+
+// Helper to get category for a task type
+const getTaskCategory = (type: string) => {
+  const task = taskTypes.find(t => t.value === type);
+  return task?.category || "core";
+};
 
 const schedules = [
   { value: "*/5 * * * *", label: "Every 5 minutes" },
@@ -332,12 +364,38 @@ export default function Automation() {
         </Card>
       </div>
 
+      {/* Bot Categories Overview */}
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-5">
+        {Object.entries(botCategories).map(([key, cat]) => {
+          const count = tasks?.filter(t => getTaskCategory(t.type) === key).length || 0;
+          const running = tasks?.filter(t => getTaskCategory(t.type) === key && t.status === "running").length || 0;
+          return (
+            <Card key={key} className="hover-elevate">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className={`w-2 h-2 rounded-full ${cat.color}`} />
+                  <span className="text-sm font-medium">{cat.label}</span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-bold font-mono">{count}</span>
+                  {running > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      {running} running
+                    </Badge>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
       <Card data-testid="card-automation-list">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-muted-foreground" />
-              <CardTitle className="text-base">Scheduled Tasks</CardTitle>
+              <CardTitle className="text-base">All Automation Bots</CardTitle>
             </div>
             <Badge variant="secondary" className="font-mono">
               {stats.enabled} enabled
@@ -360,16 +418,31 @@ export default function Automation() {
             </div>
           ) : tasks && tasks.length > 0 ? (
             <div className="divide-y divide-border">
-              {tasks.map((task) => (
-                <AutomationRow
-                  key={task.id}
-                  task={task}
-                  onToggle={(id, enabled) =>
-                    toggleMutation.mutate({ id, enabled })
-                  }
-                  onRun={(id) => runMutation.mutate(id)}
-                />
-              ))}
+              {Object.entries(botCategories).map(([categoryKey, cat]) => {
+                const categoryTasks = tasks.filter(t => getTaskCategory(t.type) === categoryKey);
+                if (categoryTasks.length === 0) return null;
+                return (
+                  <div key={categoryKey}>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-muted/50">
+                      <div className={`w-2 h-2 rounded-full ${cat.color}`} />
+                      <span className="text-sm font-semibold">{cat.label}</span>
+                      <Badge variant="outline" className="text-xs ml-auto">
+                        {categoryTasks.length}
+                      </Badge>
+                    </div>
+                    {categoryTasks.map((task) => (
+                      <AutomationRow
+                        key={task.id}
+                        task={task}
+                        onToggle={(id, enabled) =>
+                          toggleMutation.mutate({ id, enabled })
+                        }
+                        onRun={(id) => runMutation.mutate(id)}
+                      />
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">

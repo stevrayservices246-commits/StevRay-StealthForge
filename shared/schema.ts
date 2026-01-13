@@ -24,7 +24,10 @@ export const revenueStreamTypes = [
   "affiliate_marketing",
   "digital_assets",
   "ecommerce",
-  "licensing"
+  "licensing",
+  "lead_generation",
+  "arbitrage",
+  "data_api"
 ] as const;
 
 export type RevenueStreamType = typeof revenueStreamTypes[number];

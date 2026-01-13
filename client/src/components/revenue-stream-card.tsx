@@ -29,6 +29,9 @@ const streamIcons: Record<string, React.ReactNode> = {
   digital_assets: <Package className="w-5 h-5" />,
   ecommerce: <ShoppingCart className="w-5 h-5" />,
   licensing: <Scale className="w-5 h-5" />,
+  lead_generation: <TrendingUp className="w-5 h-5" />,
+  arbitrage: <ShoppingCart className="w-5 h-5" />,
+  data_api: <Code className="w-5 h-5" />,
 };
 
 const streamLabels: Record<string, string> = {
@@ -38,6 +41,9 @@ const streamLabels: Record<string, string> = {
   digital_assets: "Digital Assets",
   ecommerce: "E-Commerce",
   licensing: "Licensing",
+  lead_generation: "Lead Generation",
+  arbitrage: "Wholesale Arbitrage",
+  data_api: "Data & API",
 };
 
 interface RevenueStreamCardProps {

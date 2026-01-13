@@ -53,6 +53,9 @@ const streamTypes: { value: RevenueStreamType; label: string; icon: React.ReactN
   { value: "digital_assets", label: "Digital Assets", icon: <Package className="w-4 h-4" /> },
   { value: "ecommerce", label: "E-Commerce", icon: <ShoppingCart className="w-4 h-4" /> },
   { value: "licensing", label: "Licensing", icon: <Scale className="w-4 h-4" /> },
+  { value: "lead_generation", label: "Lead Generation", icon: <TrendingUp className="w-4 h-4" /> },
+  { value: "arbitrage", label: "Wholesale Arbitrage", icon: <ShoppingCart className="w-4 h-4" /> },
+  { value: "data_api", label: "Data & API", icon: <Code className="w-4 h-4" /> },
 ];
 
 const formSchema = z.object({

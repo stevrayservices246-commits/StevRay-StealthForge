@@ -113,6 +113,9 @@ export class MemStorage implements IStorage {
       { name: "Template Store", type: "digital_assets", monthlyRevenue: 18000, automationEnabled: true, status: "active" },
       { name: "Dropship Central", type: "ecommerce", monthlyRevenue: 35000, automationEnabled: false, status: "paused" },
       { name: "IP License Hub", type: "licensing", monthlyRevenue: 52000, automationEnabled: true, status: "active" },
+      { name: "LeadFlow Pro", type: "lead_generation", monthlyRevenue: 78000, automationEnabled: true, status: "active" },
+      { name: "Wholesale Arbitrage", type: "arbitrage", monthlyRevenue: 41000, automationEnabled: true, status: "active" },
+      { name: "DataStream API", type: "data_api", monthlyRevenue: 33000, automationEnabled: true, status: "active" },
     ];
     streams.forEach((s) => this.createRevenueStream(s));
 
@@ -149,13 +152,33 @@ export class MemStorage implements IStorage {
     ];
     events.forEach((e) => this.createPaymentEvent(e));
 
-    // Seed automation tasks
+    // Seed automation tasks - organized by bot category
     const autoTasks: InsertAutomationTask[] = [
+      // Existing core bots
       { name: "Content Publishing", type: "content_publishing", schedule: "0 */6 * * *", isEnabled: true, status: "completed", lastRun: "2026-01-11 12:00", nextRun: "2026-01-11 18:00" },
       { name: "Affiliate Link Check", type: "affiliate_check", schedule: "0 0 * * *", isEnabled: true, status: "idle", lastRun: "2026-01-11 00:00", nextRun: "2026-01-12 00:00" },
       { name: "Inventory Sync", type: "inventory_sync", schedule: "*/15 * * * *", isEnabled: true, status: "running", lastRun: "2026-01-11 16:30", nextRun: "2026-01-11 16:45" },
       { name: "Google Sheets Sync", type: "sheets_sync", schedule: "0 * * * *", isEnabled: true, status: "completed", lastRun: "2026-01-11 16:00", nextRun: "2026-01-11 17:00" },
       { name: "Revenue Report", type: "report_generation", schedule: "0 0 * * 0", isEnabled: false, status: "idle", lastRun: "2026-01-05 00:00", nextRun: "2026-01-12 00:00" },
+      // Acquisition Bots
+      { name: "Content Syndication Bot", type: "content_syndication", schedule: "0 */4 * * *", isEnabled: true, status: "completed", lastRun: "2026-01-13 12:00", nextRun: "2026-01-13 16:00" },
+      { name: "Ads Optimizer Bot", type: "ads_optimizer", schedule: "0 */2 * * *", isEnabled: true, status: "running", lastRun: "2026-01-13 14:00", nextRun: "2026-01-13 16:00" },
+      { name: "Supplier Crawler Bot", type: "supplier_crawler", schedule: "0 0 */6 * *", isEnabled: true, status: "idle", lastRun: "2026-01-07 00:00", nextRun: "2026-01-13 00:00" },
+      { name: "Data Harvester Bot", type: "data_harvester", schedule: "0 */3 * * *", isEnabled: true, status: "completed", lastRun: "2026-01-13 12:00", nextRun: "2026-01-13 15:00" },
+      // Operations Bots
+      { name: "Product Ingestion Bot", type: "product_ingestion", schedule: "*/30 * * * *", isEnabled: true, status: "running", lastRun: "2026-01-13 14:30", nextRun: "2026-01-13 15:00" },
+      { name: "Lead Scoring Bot", type: "lead_scoring", schedule: "*/10 * * * *", isEnabled: true, status: "completed", lastRun: "2026-01-13 14:40", nextRun: "2026-01-13 14:50" },
+      { name: "Contract Manager Bot", type: "contract_management", schedule: "0 9 * * *", isEnabled: true, status: "idle", lastRun: "2026-01-13 09:00", nextRun: "2026-01-14 09:00" },
+      { name: "Compliance Checker Bot", type: "compliance_checker", schedule: "0 0 * * 1", isEnabled: true, status: "idle", lastRun: "2026-01-06 00:00", nextRun: "2026-01-13 00:00" },
+      // Monetization Bots
+      { name: "Pricing Optimizer Bot", type: "pricing_optimizer", schedule: "0 */6 * * *", isEnabled: true, status: "completed", lastRun: "2026-01-13 12:00", nextRun: "2026-01-13 18:00" },
+      { name: "Payment Reconciliation Bot", type: "payment_reconciliation", schedule: "0 0 * * *", isEnabled: true, status: "completed", lastRun: "2026-01-13 00:00", nextRun: "2026-01-14 00:00" },
+      { name: "Affiliate Payout Bot", type: "affiliate_payout", schedule: "0 0 1,15 * *", isEnabled: true, status: "idle", lastRun: "2026-01-01 00:00", nextRun: "2026-01-15 00:00" },
+      { name: "Subscription Renewal Bot", type: "subscription_renewal", schedule: "0 8 * * *", isEnabled: true, status: "completed", lastRun: "2026-01-13 08:00", nextRun: "2026-01-14 08:00" },
+      // Intelligence Bots
+      { name: "Anomaly Detection Bot", type: "anomaly_detection", schedule: "*/5 * * * *", isEnabled: true, status: "running", lastRun: "2026-01-13 14:45", nextRun: "2026-01-13 14:50" },
+      { name: "Churn Predictor Bot", type: "churn_predictor", schedule: "0 6 * * *", isEnabled: true, status: "idle", lastRun: "2026-01-13 06:00", nextRun: "2026-01-14 06:00" },
+      { name: "Capacity Planner Bot", type: "capacity_planner", schedule: "0 0 * * 0", isEnabled: true, status: "idle", lastRun: "2026-01-12 00:00", nextRun: "2026-01-19 00:00" },
     ];
     autoTasks.forEach((t) => this.createAutomationTask(t));
 
