@@ -124,10 +124,9 @@ export default function CustomerJourney() {
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold" data-testid="text-page-title">Step by Step Guide</h1>
+        <h1 className="text-3xl font-bold" data-testid="text-page-title">Customer Journey</h1>
         <p className="text-muted-foreground">
-          Your behind-the-scenes blueprint for effortless customer acquisition. While you sleep, 
-          we work. While you vacation, we convert. It's not magic—it's just really good automation.
+          Step-by-step flow of how customers interact with your faceless automated business
         </p>
       </div>
 
@@ -136,9 +135,9 @@ export default function CustomerJourney() {
           <div className="flex items-center gap-3">
             <Shield className="w-5 h-5 text-primary" />
             <div>
-              <span className="font-medium">Stealth Mode Activated:</span>
+              <span className="font-medium">Privacy-First Design:</span>
               <span className="text-muted-foreground ml-2">
-                Zero personal branding, maximum professional presence. Your customers see a polished business, not a bedroom operation.
+                No personal brand or owner identity visible at any touchpoint
               </span>
             </div>
           </div>

@@ -15,9 +15,8 @@ import {
   CheckCircle,
   ArrowRight,
   Star,
-  CreditCard,
 } from "lucide-react";
-import { SiPaypal, SiGooglepay, SiVisa, SiMastercard } from "react-icons/si";
+import { SiPaypal, SiGooglepay } from "react-icons/si";
 
 const services = [
   {
@@ -192,80 +191,37 @@ export default function Services() {
           <div className="text-center space-y-2">
             <h2 className="text-2xl font-semibold">Secure Payment Options</h2>
             <p className="text-muted-foreground">
-              Multiple payment methods for your convenience - all processed securely
+              We accept the following payment methods for your convenience
             </p>
           </div>
-
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-              <Card className="border hover-elevate">
-                <CardContent className="p-4 flex flex-col items-center gap-2">
-                  <div className="p-3 rounded-md bg-blue-700 text-white">
-                    <SiVisa className="w-8 h-8" />
-                  </div>
-                  <p className="font-medium text-sm">Visa</p>
-                </CardContent>
-              </Card>
-              <Card className="border hover-elevate">
-                <CardContent className="p-4 flex flex-col items-center gap-2">
-                  <div className="p-3 rounded-md bg-red-600 text-white">
-                    <SiMastercard className="w-8 h-8" />
-                  </div>
-                  <p className="font-medium text-sm">Mastercard</p>
-                </CardContent>
-              </Card>
-              <Card className="border hover-elevate">
-                <CardContent className="p-4 flex flex-col items-center gap-2">
-                  <div className="p-3 rounded-md bg-orange-500 text-white">
-                    <CreditCard className="w-8 h-8" />
-                  </div>
-                  <p className="font-medium text-sm">Discover</p>
-                </CardContent>
-              </Card>
-              <Card className="border hover-elevate">
-                <CardContent className="p-4 flex flex-col items-center gap-2">
-                  <div className="p-3 rounded-md bg-blue-600 text-white">
-                    <SiPaypal className="w-8 h-8" />
-                  </div>
-                  <p className="font-medium text-sm">PayPal</p>
-                </CardContent>
-              </Card>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-              <Card className="border-2 border-blue-200 dark:border-blue-900">
-                <CardContent className="p-6 flex items-center gap-4">
-                  <div className="p-4 rounded-md bg-blue-600 text-white">
-                    <SiPaypal className="w-8 h-8" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-lg">PayPal Checkout</p>
-                    <p className="text-sm text-muted-foreground">
-                      Pay with PayPal, Visa, Mastercard, or Discover
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="border-2 border-gray-200 dark:border-gray-700">
-                <CardContent className="p-6 flex items-center gap-4">
-                  <div className="p-4 rounded-md bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-800">
-                    <SiGooglepay className="w-8 h-8" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-lg">Google Wallet</p>
-                    <p className="text-sm text-muted-foreground">
-                      Fast one-tap payments with saved cards
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground">
-                All payments processed securely via PayPal & Google Wallet with automatic settlement to CIBC Barbados
-              </p>
-            </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+            <Card className="border-2 border-blue-200 dark:border-blue-900">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="p-4 rounded-md bg-blue-600 text-white">
+                  <SiPaypal className="w-8 h-8" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-lg">PayPal</p>
+                  <p className="text-sm text-muted-foreground">
+                    Secure checkout with PayPal account or guest payment
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-2 border-gray-200 dark:border-gray-700">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="p-4 rounded-md bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-800">
+                  <SiGooglepay className="w-8 h-8" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-lg">Google Wallet</p>
+                  <p className="text-sm text-muted-foreground">
+                    Fast one-tap payments with saved cards
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </section>
 
