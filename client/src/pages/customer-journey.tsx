@@ -124,9 +124,9 @@ export default function CustomerJourney() {
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold" data-testid="text-page-title">Customer Journey</h1>
+        <h1 className="text-3xl font-bold" data-testid="text-page-title">Step by Step Guide</h1>
         <p className="text-muted-foreground">
-          Step-by-step flow of how customers interact with your faceless automated business
+          Your blueprint to building a money-making machine that works while you sleep (pajamas optional)
         </p>
       </div>
 
