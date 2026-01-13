@@ -40,7 +40,7 @@ const adminNavItems = [
 
 const sharedNavItems = [
   { title: "Services", url: "/services", icon: Store },
-  { title: "Customer Journey", url: "/journey", icon: Route },
+  { title: "Step by Step Guide", url: "/journey", icon: Route },
 ];
 
 const settingsItems = [
