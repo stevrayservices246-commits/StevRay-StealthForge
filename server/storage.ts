@@ -112,6 +112,7 @@ export class MemStorage implements IStorage {
       { name: "Affiliate Empire", type: "affiliate_marketing", monthlyRevenue: 62000, automationEnabled: true, status: "active" },
       { name: "Template Store", type: "digital_assets", monthlyRevenue: 18000, automationEnabled: true, status: "active" },
       { name: "Dropship Central", type: "ecommerce", monthlyRevenue: 35000, automationEnabled: false, status: "paused" },
+      { name: "IP License Hub", type: "licensing", monthlyRevenue: 52000, automationEnabled: true, status: "active" },
     ];
     streams.forEach((s) => this.createRevenueStream(s));
 

@@ -18,6 +18,7 @@ import {
   Pause,
   Settings,
   TrendingUp,
+  Scale,
 } from "lucide-react";
 import type { RevenueStream } from "@shared/schema";
 
@@ -27,6 +28,7 @@ const streamIcons: Record<string, React.ReactNode> = {
   affiliate_marketing: <Link2 className="w-5 h-5" />,
   digital_assets: <Package className="w-5 h-5" />,
   ecommerce: <ShoppingCart className="w-5 h-5" />,
+  licensing: <Scale className="w-5 h-5" />,
 };
 
 const streamLabels: Record<string, string> = {
@@ -35,6 +37,7 @@ const streamLabels: Record<string, string> = {
   affiliate_marketing: "Affiliate Marketing",
   digital_assets: "Digital Assets",
   ecommerce: "E-Commerce",
+  licensing: "Licensing",
 };
 
 interface RevenueStreamCardProps {

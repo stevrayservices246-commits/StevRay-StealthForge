@@ -42,6 +42,7 @@ import {
   Package,
   ShoppingCart,
   TrendingUp,
+  Scale,
 } from "lucide-react";
 import type { RevenueStream, RevenueStreamType } from "@shared/schema";
 
@@ -51,6 +52,7 @@ const streamTypes: { value: RevenueStreamType; label: string; icon: React.ReactN
   { value: "affiliate_marketing", label: "Affiliate Marketing", icon: <Link2 className="w-4 h-4" /> },
   { value: "digital_assets", label: "Digital Assets", icon: <Package className="w-4 h-4" /> },
   { value: "ecommerce", label: "E-Commerce", icon: <ShoppingCart className="w-4 h-4" /> },
+  { value: "licensing", label: "Licensing", icon: <Scale className="w-4 h-4" /> },
 ];
 
 const formSchema = z.object({
