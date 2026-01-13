@@ -121,10 +121,18 @@ export class MemStorage implements IStorage {
 
     // Seed VA profiles
     const profiles: InsertVAProfile[] = [
+      // Original team
       { name: "Alex Rivera", role: "Content Manager", hourlyRate: 25, hoursWorked: 160, tasksCompleted: 45, rating: 4.9, status: "active" },
       { name: "Jordan Chen", role: "SEO Specialist", hourlyRate: 30, hoursWorked: 120, tasksCompleted: 32, rating: 4.8, status: "active" },
       { name: "Sam Wilson", role: "Social Media", hourlyRate: 20, hoursWorked: 80, tasksCompleted: 28, rating: 4.7, status: "away" },
       { name: "Casey Brown", role: "Customer Support", hourlyRate: 18, hoursWorked: 200, tasksCompleted: 156, rating: 4.9, status: "active" },
+      // New specialized team
+      { name: "Morgan Lee", role: "Lead Generation Specialist", hourlyRate: 35, hoursWorked: 140, tasksCompleted: 67, rating: 4.8, status: "active" },
+      { name: "Taylor Kim", role: "Data Analyst", hourlyRate: 40, hoursWorked: 100, tasksCompleted: 38, rating: 4.9, status: "active" },
+      { name: "Riley Martinez", role: "Arbitrage Coordinator", hourlyRate: 32, hoursWorked: 120, tasksCompleted: 52, rating: 4.7, status: "active" },
+      { name: "Jamie Patel", role: "Automation Monitor", hourlyRate: 28, hoursWorked: 180, tasksCompleted: 89, rating: 4.8, status: "active" },
+      { name: "Quinn Foster", role: "Licensing Manager", hourlyRate: 38, hoursWorked: 90, tasksCompleted: 24, rating: 4.9, status: "active" },
+      { name: "Drew Thompson", role: "Finance/Payments", hourlyRate: 35, hoursWorked: 110, tasksCompleted: 41, rating: 4.8, status: "active" },
     ];
     profiles.forEach((p) => this.createVAProfile(p));
 
