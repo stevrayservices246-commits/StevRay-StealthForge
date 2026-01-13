@@ -278,6 +278,27 @@ export default function Services() {
                 review: "Best wholesale prices I've found online. Fast shipping, quality products, and the bulk discounts are unbeatable.",
                 verified: true,
               },
+              {
+                name: "L. Anderson",
+                role: "Affiliate Marketer",
+                rating: 5,
+                review: "Finally found a platform that actually pays on time. The affiliate tracking is accurate and the commission rates are the best I've seen.",
+                verified: true,
+              },
+              {
+                name: "D. Kim",
+                role: "Startup CEO",
+                rating: 5,
+                review: "Licensing hub saved us months of legal headaches. Clear terms, fair pricing, and professional support. Highly recommend for any tech company.",
+                verified: true,
+              },
+              {
+                name: "T. Brooks",
+                role: "Data Engineer",
+                rating: 5,
+                review: "The API uptime is incredible. 99.9% as promised. Integration docs are crystal clear. Best data service we've worked with.",
+                verified: true,
+              },
             ].map((testimonial, index) => (
               <Card key={index} className="relative" data-testid={`card-review-${index}`}>
                 <CardContent className="p-6 space-y-4">
