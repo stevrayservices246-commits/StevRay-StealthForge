@@ -190,11 +190,21 @@ export class MemStorage implements IStorage {
     ];
     autoTasks.forEach((t) => this.createAutomationTask(t));
 
-    // Seed backup jobs
+    // Seed backup jobs - comprehensive backup strategy for 9 revenue streams
     const backups: InsertBackupJob[] = [
+      // Core system backups
       { name: "Database Backup", type: "database", schedule: "0 0 * * *", isEnabled: true, status: "completed", lastBackup: "2026-01-11 00:00", nextBackup: "2026-01-12 00:00", size: "1.2GB" },
       { name: "Files Backup", type: "files", schedule: "0 0 * * 0", isEnabled: true, status: "idle", lastBackup: "2026-01-05 00:00", nextBackup: "2026-01-12 00:00", size: "4.8GB" },
       { name: "Full System Backup", type: "full", schedule: "0 0 1 * *", isEnabled: true, status: "idle", lastBackup: "2026-01-01 00:00", nextBackup: "2026-02-01 00:00", size: "12.5GB" },
+      // Payment & Financial backups
+      { name: "Payment Records Backup", type: "payments", schedule: "0 0 * * *", isEnabled: true, status: "completed", lastBackup: "2026-01-11 00:00", nextBackup: "2026-01-12 00:00", size: "850MB" },
+      { name: "Revenue Analytics Backup", type: "analytics", schedule: "0 * * * *", isEnabled: true, status: "completed", lastBackup: "2026-01-11 16:00", nextBackup: "2026-01-11 17:00", size: "320MB" },
+      // Operational backups
+      { name: "VA Work Logs Backup", type: "va_logs", schedule: "0 0 * * *", isEnabled: true, status: "completed", lastBackup: "2026-01-11 00:00", nextBackup: "2026-01-12 00:00", size: "180MB" },
+      { name: "Automation Configs Backup", type: "automation", schedule: "0 */6 * * *", isEnabled: true, status: "idle", lastBackup: "2026-01-11 12:00", nextBackup: "2026-01-11 18:00", size: "45MB" },
+      // Revenue stream specific backups
+      { name: "API Data Backup", type: "api_data", schedule: "0 */4 * * *", isEnabled: true, status: "completed", lastBackup: "2026-01-11 16:00", nextBackup: "2026-01-11 20:00", size: "2.1GB" },
+      { name: "Lead Database Backup", type: "leads", schedule: "0 0 * * *", isEnabled: true, status: "completed", lastBackup: "2026-01-11 00:00", nextBackup: "2026-01-12 00:00", size: "560MB" },
     ];
     backups.forEach((b) => this.createBackupJob(b));
   }

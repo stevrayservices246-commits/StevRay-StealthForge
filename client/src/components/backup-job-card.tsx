@@ -24,6 +24,25 @@ const typeIcons: Record<string, React.ReactNode> = {
   files: <HardDrive className="w-5 h-5" />,
   cloud: <Cloud className="w-5 h-5" />,
   full: <HardDrive className="w-5 h-5" />,
+  payments: <Database className="w-5 h-5" />,
+  analytics: <Database className="w-5 h-5" />,
+  va_logs: <HardDrive className="w-5 h-5" />,
+  automation: <HardDrive className="w-5 h-5" />,
+  api_data: <Cloud className="w-5 h-5" />,
+  leads: <Database className="w-5 h-5" />,
+};
+
+const typeLabels: Record<string, string> = {
+  database: "Database",
+  files: "Files",
+  cloud: "Cloud",
+  full: "Full System",
+  payments: "Payment Records",
+  analytics: "Revenue Analytics",
+  va_logs: "VA Work Logs",
+  automation: "Automation Configs",
+  api_data: "API Data",
+  leads: "Lead Database",
 };
 
 const statusIcons: Record<string, React.ReactNode> = {
@@ -45,8 +64,8 @@ export function BackupJobCard({ job, onRun }: BackupJobCardProps) {
           </div>
           <div className="flex flex-col">
             <CardTitle className="text-base font-semibold">{job.name}</CardTitle>
-            <span className="text-xs text-muted-foreground capitalize">
-              {job.type} backup
+            <span className="text-xs text-muted-foreground">
+              {typeLabels[job.type] || job.type} backup
             </span>
           </div>
         </div>

@@ -56,6 +56,12 @@ const backupTypes = [
   { value: "database", label: "Database", icon: <Database className="w-4 h-4" /> },
   { value: "files", label: "Files", icon: <HardDrive className="w-4 h-4" /> },
   { value: "full", label: "Full System", icon: <Cloud className="w-4 h-4" /> },
+  { value: "payments", label: "Payment Records", icon: <Database className="w-4 h-4" /> },
+  { value: "analytics", label: "Revenue Analytics", icon: <Database className="w-4 h-4" /> },
+  { value: "va_logs", label: "VA Work Logs", icon: <HardDrive className="w-4 h-4" /> },
+  { value: "automation", label: "Automation Configs", icon: <HardDrive className="w-4 h-4" /> },
+  { value: "api_data", label: "API Data", icon: <Cloud className="w-4 h-4" /> },
+  { value: "leads", label: "Lead Database", icon: <Database className="w-4 h-4" /> },
 ];
 
 const schedules = [
