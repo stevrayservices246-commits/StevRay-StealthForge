@@ -8,6 +8,7 @@ import {
   Database,
   Settings,
   Shield,
+  Route,
 } from "lucide-react";
 import {
   Sidebar,
@@ -30,6 +31,7 @@ const mainNavItems = [
   { title: "Automation", url: "/automation", icon: Zap },
   { title: "Payments", url: "/payments", icon: CreditCard },
   { title: "Backups", url: "/backups", icon: Database },
+  { title: "Customer Journey", url: "/journey", icon: Route },
 ];
 
 const settingsItems = [

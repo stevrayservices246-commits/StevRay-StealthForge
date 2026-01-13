@@ -13,6 +13,7 @@ import Automation from "@/pages/automation";
 import Payments from "@/pages/payments";
 import Backups from "@/pages/backups";
 import Settings from "@/pages/settings";
+import CustomerJourney from "@/pages/customer-journey";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/payments" component={Payments} />
       <Route path="/backups" component={Backups} />
       <Route path="/settings" component={Settings} />
+      <Route path="/journey" component={CustomerJourney} />
       <Route component={NotFound} />
     </Switch>
   );
