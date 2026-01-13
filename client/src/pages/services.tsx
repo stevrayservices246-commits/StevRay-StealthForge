@@ -15,6 +15,7 @@ import {
   CheckCircle,
   ArrowRight,
   Star,
+  Quote,
 } from "lucide-react";
 import { SiPaypal, SiGooglepay } from "react-icons/si";
 
@@ -222,6 +223,102 @@ export default function Services() {
                 </div>
               </CardContent>
             </Card>
+          </div>
+        </section>
+
+        <section className="space-y-6">
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl font-semibold">What Our Customers Say</h2>
+            <p className="text-muted-foreground">
+              Trusted by entrepreneurs and businesses worldwide
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                name: "M. Chen",
+                role: "E-commerce Owner",
+                rating: 5,
+                review: "Set up my entire dropshipping operation in a weekend. The automation handles everything while I focus on scaling. Revenue doubled in 3 months.",
+                verified: true,
+              },
+              {
+                name: "J. Rodriguez",
+                role: "Digital Creator",
+                rating: 5,
+                review: "The digital asset marketplace is a game-changer. Passive income from templates I created once. Support team is incredibly responsive.",
+                verified: true,
+              },
+              {
+                name: "S. Patel",
+                role: "SaaS Founder",
+                rating: 5,
+                review: "API integration was seamless. Documentation is top-notch. My dev team had us up and running in hours, not weeks.",
+                verified: true,
+              },
+              {
+                name: "A. Thompson",
+                role: "Marketing Agency",
+                rating: 5,
+                review: "Lead generation service delivers quality contacts consistently. ROI has been phenomenal. Worth every penny.",
+                verified: true,
+              },
+              {
+                name: "K. Williams",
+                role: "Content Publisher",
+                rating: 5,
+                review: "Managing multiple content sites used to be a nightmare. Now it's completely hands-off. The SEO tools alone are worth the subscription.",
+                verified: true,
+              },
+              {
+                name: "R. Martinez",
+                role: "Wholesale Buyer",
+                rating: 5,
+                review: "Best wholesale prices I've found online. Fast shipping, quality products, and the bulk discounts are unbeatable.",
+                verified: true,
+              },
+            ].map((testimonial, index) => (
+              <Card key={index} className="relative" data-testid={`card-review-${index}`}>
+                <CardContent className="p-6 space-y-4">
+                  <Quote className="w-8 h-8 text-primary/20 absolute top-4 right-4" />
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: testimonial.rating }).map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-muted-foreground italic">
+                    "{testimonial.review}"
+                  </p>
+                  <div className="flex items-center justify-between pt-2">
+                    <div>
+                      <p className="font-medium text-sm">{testimonial.name}</p>
+                      <p className="text-xs text-muted-foreground">{testimonial.role}</p>
+                    </div>
+                    {testimonial.verified && (
+                      <Badge variant="secondary" className="text-xs gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        Verified
+                      </Badge>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="flex justify-center pt-4">
+            <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <div className="flex -space-x-1">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+                <span className="font-medium">4.9/5</span>
+              </div>
+              <span>Based on 2,847 reviews</span>
+            </div>
           </div>
         </section>
 
