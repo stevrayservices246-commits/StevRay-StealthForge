@@ -467,5 +467,58 @@ export async function registerRoutes(
     }
   });
 
+  // SEO: Robots.txt
+  app.get("/robots.txt", (req, res) => {
+    const robotsTxt = `# StevRay StealthForge Robots.txt
+User-agent: *
+Allow: /
+Allow: /services
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+
+# Sitemaps
+Sitemap: https://stevray-stealthforge.replit.app/sitemap.xml
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 1
+`;
+    res.type("text/plain");
+    res.send(robotsTxt);
+  });
+
+  // SEO: Sitemap.xml
+  app.get("/sitemap.xml", async (req, res) => {
+    const baseUrl = "https://stevray-stealthforge.replit.app";
+    const today = new Date().toISOString().split("T")[0];
+    
+    const staticPages = [
+      { url: "/", priority: "1.0", changefreq: "daily" },
+      { url: "/services", priority: "0.9", changefreq: "weekly" },
+    ];
+
+    let sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+`;
+
+    for (const page of staticPages) {
+      sitemap += `  <url>
+    <loc>${baseUrl}${page.url}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>
+`;
+    }
+
+    sitemap += `</urlset>`;
+
+    res.type("application/xml");
+    res.send(sitemap);
+  });
+
   return httpServer;
 }
