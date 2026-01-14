@@ -1,6 +1,14 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import {
   FileText,
   Globe,
@@ -16,9 +24,46 @@ import {
   ArrowRight,
   Star,
   Quote,
+  Search,
+  Sparkles,
+  Rocket,
+  Target,
+  HelpCircle,
+  BookOpen,
+  MessageCircle,
+  Clock,
+  CreditCard,
+  Headphones,
+  LayoutGrid,
+  Briefcase,
+  Code,
+  Palette,
 } from "lucide-react";
 import { SiPaypal, SiGooglepay } from "react-icons/si";
 import logoImage from "@assets/PRIMARY_LOGO_1768329882280.png";
+
+const serviceCategories = {
+  all: {
+    label: "All Services",
+    icon: LayoutGrid,
+    description: "Browse all available services",
+  },
+  creators: {
+    label: "For Creators",
+    icon: Palette,
+    description: "Tools and resources for content creators and digital artists",
+  },
+  businesses: {
+    label: "For Businesses",
+    icon: Briefcase,
+    description: "Enterprise solutions for growing companies",
+  },
+  developers: {
+    label: "For Developers",
+    icon: Code,
+    description: "APIs, tools, and technical resources",
+  },
+};
 
 const services = [
   {
@@ -29,6 +74,8 @@ const services = [
     features: ["Ad-free experience", "Exclusive articles", "Expert tutorials", "Weekly updates"],
     pricing: "From $9.99/mo",
     color: "bg-blue-500",
+    category: "creators",
+    popular: true,
   },
   {
     id: "saas",
@@ -38,6 +85,8 @@ const services = [
     features: ["Cloud-based access", "Unlimited usage", "Priority support", "Regular updates"],
     pricing: "From $19.99/mo",
     color: "bg-purple-500",
+    category: "businesses",
+    popular: true,
   },
   {
     id: "affiliate",
@@ -47,6 +96,8 @@ const services = [
     features: ["Verified reviews", "Best price alerts", "Exclusive discounts", "Comparison guides"],
     pricing: "Free to browse",
     color: "bg-green-500",
+    category: "creators",
+    popular: false,
   },
   {
     id: "digital",
@@ -56,6 +107,8 @@ const services = [
     features: ["Instant download", "Commercial license", "Source files", "Free updates"],
     pricing: "From $4.99",
     color: "bg-orange-500",
+    category: "creators",
+    popular: true,
   },
   {
     id: "ecommerce",
@@ -65,6 +118,8 @@ const services = [
     features: ["Fast shipping", "Easy returns", "Quality guarantee", "Order tracking"],
     pricing: "Varies by product",
     color: "bg-teal-500",
+    category: "businesses",
+    popular: false,
   },
   {
     id: "licensing",
@@ -74,6 +129,8 @@ const services = [
     features: ["Flexible terms", "Legal compliance", "Multi-use options", "Volume discounts"],
     pricing: "Custom pricing",
     color: "bg-indigo-500",
+    category: "businesses",
+    popular: false,
   },
   {
     id: "leads",
@@ -83,6 +140,8 @@ const services = [
     features: ["Verified contacts", "Industry targeting", "CRM integration", "Fresh data"],
     pricing: "From $99/mo",
     color: "bg-red-500",
+    category: "businesses",
+    popular: true,
   },
   {
     id: "wholesale",
@@ -92,6 +151,8 @@ const services = [
     features: ["Bulk discounts", "Direct sourcing", "Quality verified", "Fast fulfillment"],
     pricing: "Wholesale rates",
     color: "bg-amber-500",
+    category: "businesses",
+    popular: false,
   },
   {
     id: "api",
@@ -101,106 +162,436 @@ const services = [
     features: ["99.9% uptime", "Documentation", "Rate limiting", "Usage dashboard"],
     pricing: "From $49/mo",
     color: "bg-cyan-500",
+    category: "developers",
+    popular: true,
+  },
+];
+
+const howItWorks = [
+  {
+    step: 1,
+    title: "Browse Services",
+    description: "Explore our range of automated business solutions and find what fits your needs.",
+    icon: Search,
+  },
+  {
+    step: 2,
+    title: "Choose Your Plan",
+    description: "Select the service tier that matches your requirements and budget.",
+    icon: Target,
+  },
+  {
+    step: 3,
+    title: "Secure Checkout",
+    description: "Complete your purchase using PayPal or Google Wallet for instant access.",
+    icon: CreditCard,
+  },
+  {
+    step: 4,
+    title: "Start Growing",
+    description: "Access your services immediately and let automation work for you 24/7.",
+    icon: Rocket,
+  },
+];
+
+const faqs = [
+  {
+    question: "How do I get started?",
+    answer: "Simply browse our services, select the one that fits your needs, and complete the checkout process. You'll receive instant access to your purchased services via email confirmation.",
+  },
+  {
+    question: "What payment methods do you accept?",
+    answer: "We accept PayPal and Google Wallet for secure, hassle-free payments. Both options support one-click checkout for returning customers.",
+  },
+  {
+    question: "Can I cancel my subscription anytime?",
+    answer: "Yes, all subscription-based services can be cancelled anytime. You'll continue to have access until the end of your billing period with no additional charges.",
+  },
+  {
+    question: "Do you offer refunds?",
+    answer: "We offer a 30-day money-back guarantee on most services. If you're not satisfied, contact our support team for a full refund.",
+  },
+  {
+    question: "Is my data secure?",
+    answer: "Absolutely. We use industry-standard encryption and security protocols. Your payment information is processed securely through PayPal or Google and is never stored on our servers.",
+  },
+  {
+    question: "How can I contact support?",
+    answer: "Our support team is available 24/7 via email. Premium subscribers also get access to priority live chat support with faster response times.",
+  },
+];
+
+const testimonials = [
+  {
+    name: "M. Chen",
+    role: "E-commerce Owner",
+    rating: 5,
+    review: "Set up my entire dropshipping operation in a weekend. The automation handles everything while I focus on scaling. Revenue doubled in 3 months.",
+    verified: true,
+  },
+  {
+    name: "J. Rodriguez",
+    role: "Digital Creator",
+    rating: 5,
+    review: "The digital asset marketplace is a game-changer. Passive income from templates I created once. Support team is incredibly responsive.",
+    verified: true,
+  },
+  {
+    name: "S. Patel",
+    role: "SaaS Founder",
+    rating: 5,
+    review: "API integration was seamless. Documentation is top-notch. My dev team had us up and running in hours, not weeks.",
+    verified: true,
   },
 ];
 
 export default function Services() {
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredServices = services.filter((service) => {
+    const matchesCategory = activeCategory === "all" || service.category === activeCategory;
+    const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      service.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
-      <div className="max-w-7xl mx-auto p-6 space-y-12">
-        <header className="text-center space-y-6 py-12">
-          <div className="flex justify-center">
-            <img 
-              src={logoImage} 
-              alt="StevRay StealthForge" 
-              className="w-24 h-24 rounded-xl object-cover shadow-lg"
-            />
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img 
+                src={logoImage} 
+                alt="StevRay StealthForge" 
+                className="w-10 h-10 rounded-lg object-cover"
+              />
+              <span className="font-semibold text-lg hidden sm:block">StevRay StealthForge</span>
+            </div>
+            <nav className="hidden md:flex items-center gap-6 text-sm">
+              <a href="#services" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-services">Services</a>
+              <a href="#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-how-it-works">How It Works</a>
+              <a href="#testimonials" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-testimonials">Reviews</a>
+              <a href="#faq" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-faq">FAQ</a>
+            </nav>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" className="gap-2" data-testid="button-support">
+                <Headphones className="w-4 h-4" />
+                <span className="hidden sm:inline">Support</span>
+              </Button>
+              <Button size="sm" className="gap-2" data-testid="button-get-started">
+                <Sparkles className="w-4 h-4" />
+                Get Started
+              </Button>
+            </div>
           </div>
-          <div className="space-y-3">
-            <h1 className="text-4xl md:text-5xl font-bold" data-testid="text-services-title">
-              StevRay StealthForge
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Premium automated business solutions designed to help you succeed. 
-              Browse our services and find the perfect solution for your needs.
-            </p>
-          </div>
-          <div className="flex items-center justify-center gap-4 pt-4">
-            <Badge variant="secondary" className="gap-1">
-              <CheckCircle className="w-3 h-3" />
-              Trusted by thousands
-            </Badge>
-            <Badge variant="secondary" className="gap-1">
-              <Star className="w-3 h-3" />
-              4.9/5 rating
-            </Badge>
-            <Badge variant="secondary" className="gap-1">
-              <Shield className="w-3 h-3" />
-              Secure payments
-            </Badge>
-          </div>
-        </header>
+        </div>
+      </header>
 
-        <section className="space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <section className="py-16 text-center space-y-6">
+          <Badge variant="secondary" className="gap-1">
+            <Sparkles className="w-3 h-3" />
+            Trusted by 10,000+ customers worldwide
+          </Badge>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight" data-testid="text-hero-title">
+            Automated Business Solutions
+            <br />
+            <span className="text-primary">Built for Success</span>
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+            Discover premium tools, services, and resources designed to help you 
+            build and scale your business on autopilot.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+            <div className="flex items-center gap-2 text-sm">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span>24/7 Automation</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span>Instant Access</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span>30-Day Guarantee</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span>Secure Payments</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="services" className="py-12 space-y-8">
+          <Tabs defaultValue="browse" className="space-y-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <TabsList className="grid grid-cols-3 w-full sm:w-auto">
+                <TabsTrigger value="browse" className="gap-2" data-testid="tab-browse">
+                  <LayoutGrid className="w-4 h-4" />
+                  Browse
+                </TabsTrigger>
+                <TabsTrigger value="popular" className="gap-2" data-testid="tab-popular">
+                  <Star className="w-4 h-4" />
+                  Popular
+                </TabsTrigger>
+                <TabsTrigger value="pricing" className="gap-2" data-testid="tab-pricing">
+                  <CreditCard className="w-4 h-4" />
+                  Pricing
+                </TabsTrigger>
+              </TabsList>
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search services..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 rounded-md border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  data-testid="input-search"
+                />
+              </div>
+            </div>
+
+            <TabsContent value="browse" className="space-y-6">
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(serviceCategories).map(([key, category]) => (
+                  <Button
+                    key={key}
+                    variant={activeCategory === key ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setActiveCategory(key)}
+                    className="gap-2"
+                    data-testid={`button-category-${key}`}
+                  >
+                    <category.icon className="w-4 h-4" />
+                    {category.label}
+                  </Button>
+                ))}
+              </div>
+              
+              {activeCategory !== "all" && (
+                <p className="text-muted-foreground">
+                  {serviceCategories[activeCategory as keyof typeof serviceCategories].description}
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredServices.map((service) => (
+                  <Card 
+                    key={service.id} 
+                    className="hover-elevate transition-all relative"
+                    data-testid={`card-service-${service.id}`}
+                  >
+                    {service.popular && (
+                      <Badge className="absolute -top-2 -right-2 gap-1">
+                        <Star className="w-3 h-3" />
+                        Popular
+                      </Badge>
+                    )}
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start gap-4">
+                        <div className={`p-3 rounded-md ${service.color} text-white`}>
+                          <service.icon className="w-6 h-6" />
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <CardTitle className="text-lg">{service.name}</CardTitle>
+                          <Badge variant="outline" className="text-xs">
+                            {service.pricing}
+                          </Badge>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="text-sm text-muted-foreground">
+                        {service.description}
+                      </p>
+                      <ul className="grid grid-cols-2 gap-2">
+                        {service.features.map((feature) => (
+                          <li key={feature} className="flex items-center gap-1 text-xs">
+                            <CheckCircle className="w-3 h-3 text-green-500 shrink-0" />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <Button className="w-full gap-2" data-testid={`button-learn-more-${service.id}`}>
+                        Learn More
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {filteredServices.length === 0 && (
+                <div className="text-center py-12">
+                  <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground">No services found matching your criteria.</p>
+                  <Button 
+                    variant="ghost" 
+                    onClick={() => { setActiveCategory("all"); setSearchQuery(""); }}
+                    className="text-primary underline-offset-4 hover:underline"
+                    data-testid="button-clear-filters"
+                  >
+                    Clear filters
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="popular" className="space-y-6">
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-semibold">Most Popular Services</h2>
+                <p className="text-muted-foreground">Our top-rated services chosen by customers like you</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {services.filter(s => s.popular).map((service) => (
+                  <Card 
+                    key={service.id} 
+                    className="hover-elevate transition-all border-2 border-primary/20"
+                    data-testid={`card-popular-${service.id}`}
+                  >
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start gap-4">
+                        <div className={`p-3 rounded-md ${service.color} text-white`}>
+                          <service.icon className="w-6 h-6" />
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <CardTitle className="text-lg">{service.name}</CardTitle>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs">
+                              {service.pricing}
+                            </Badge>
+                            <div className="flex items-center gap-0.5">
+                              {[...Array(5)].map((_, i) => (
+                                <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="text-sm text-muted-foreground">
+                        {service.description}
+                      </p>
+                      <ul className="space-y-1">
+                        {service.features.map((feature) => (
+                          <li key={feature} className="flex items-center gap-2 text-sm">
+                            <CheckCircle className="w-4 h-4 text-green-500 shrink-0" />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <Button className="w-full gap-2" data-testid={`button-get-${service.id}`}>
+                        Get Started
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="pricing" className="space-y-6">
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-semibold">Simple, Transparent Pricing</h2>
+                <p className="text-muted-foreground">No hidden fees. Cancel anytime.</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left p-4 font-medium">Service</th>
+                      <th className="text-left p-4 font-medium">Category</th>
+                      <th className="text-left p-4 font-medium">Starting Price</th>
+                      <th className="text-left p-4 font-medium">Features</th>
+                      <th className="text-right p-4 font-medium">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {services.map((service) => (
+                      <tr key={service.id} className="border-b hover:bg-muted/50" data-testid={`row-pricing-${service.id}`}>
+                        <td className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className={`p-2 rounded-md ${service.color} text-white`}>
+                              <service.icon className="w-4 h-4" />
+                            </div>
+                            <span className="font-medium">{service.name}</span>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <Badge variant="secondary" className="capitalize">
+                            {serviceCategories[service.category as keyof typeof serviceCategories]?.label || service.category}
+                          </Badge>
+                        </td>
+                        <td className="p-4 font-semibold">{service.pricing}</td>
+                        <td className="p-4">
+                          <div className="flex flex-wrap gap-1">
+                            {service.features.slice(0, 2).map((f) => (
+                              <Badge key={f} variant="outline" className="text-xs">{f}</Badge>
+                            ))}
+                            {service.features.length > 2 && (
+                              <Badge variant="outline" className="text-xs">+{service.features.length - 2} more</Badge>
+                            )}
+                          </div>
+                        </td>
+                        <td className="p-4 text-right">
+                          <Button size="sm" data-testid={`button-select-${service.id}`}>Select</Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </section>
+
+        <section id="how-it-works" className="py-16 space-y-8">
           <div className="text-center space-y-2">
-            <h2 className="text-2xl font-semibold">Our Services</h2>
-            <p className="text-muted-foreground">
-              Explore our range of automated business solutions
+            <Badge variant="secondary" className="gap-1">
+              <BookOpen className="w-3 h-3" />
+              Getting Started
+            </Badge>
+            <h2 className="text-3xl font-semibold">How It Works</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              Get up and running in minutes with our simple 4-step process
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service) => (
-              <Card 
-                key={service.id} 
-                className="hover-elevate transition-all"
-                data-testid={`card-service-${service.id}`}
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-start gap-4">
-                    <div className={`p-3 rounded-md ${service.color} text-white`}>
-                      <service.icon className="w-6 h-6" />
-                    </div>
-                    <div className="flex-1 space-y-1">
-                      <CardTitle className="text-lg">{service.name}</CardTitle>
-                      <Badge variant="outline" className="text-xs">
-                        {service.pricing}
-                      </Badge>
-                    </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {howItWorks.map((step, index) => (
+              <Card key={step.step} className="relative" data-testid={`card-step-${step.step}`}>
+                <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                  {step.step}
+                </div>
+                <CardContent className="pt-8 pb-6 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                    <step.icon className="w-6 h-6 text-primary" />
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm text-muted-foreground">
-                    {service.description}
-                  </p>
-                  <ul className="grid grid-cols-2 gap-2">
-                    {service.features.map((feature) => (
-                      <li key={feature} className="flex items-center gap-1 text-xs">
-                        <CheckCircle className="w-3 h-3 text-green-500 shrink-0" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button className="w-full gap-2" data-testid={`button-learn-more-${service.id}`}>
-                    Learn More
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
+                  <h3 className="font-semibold">{step.title}</h3>
+                  <p className="text-sm text-muted-foreground">{step.description}</p>
                 </CardContent>
+                {index < howItWorks.length - 1 && (
+                  <div className="hidden lg:block absolute top-1/2 -right-3 transform -translate-y-1/2">
+                    <ArrowRight className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                )}
               </Card>
             ))}
           </div>
         </section>
 
-        <section className="space-y-6">
+        <section className="py-12 space-y-6">
           <div className="text-center space-y-2">
             <h2 className="text-2xl font-semibold">Secure Payment Options</h2>
-            <p className="text-muted-foreground">
-              We accept the following payment methods for your convenience
-            </p>
+            <p className="text-muted-foreground">Fast, secure checkout with your preferred payment method</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-            <Card className="border-2 border-blue-200 dark:border-blue-900">
+            <Card className="border-2 border-blue-200 dark:border-blue-900 hover-elevate">
               <CardContent className="p-6 flex items-center gap-4">
                 <div className="p-4 rounded-md bg-blue-600 text-white">
                   <SiPaypal className="w-8 h-8" />
@@ -213,7 +604,7 @@ export default function Services() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-2 border-gray-200 dark:border-gray-700">
+            <Card className="border-2 border-gray-200 dark:border-gray-700 hover-elevate">
               <CardContent className="p-6 flex items-center gap-4">
                 <div className="p-4 rounded-md bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-800">
                   <SiGooglepay className="w-8 h-8" />
@@ -229,80 +620,18 @@ export default function Services() {
           </div>
         </section>
 
-        <section className="space-y-6">
+        <section id="testimonials" className="py-16 space-y-8">
           <div className="text-center space-y-2">
-            <h2 className="text-2xl font-semibold">What Our Customers Say</h2>
-            <p className="text-muted-foreground">
-              Trusted by entrepreneurs and businesses worldwide
-            </p>
+            <Badge variant="secondary" className="gap-1">
+              <MessageCircle className="w-3 h-3" />
+              Customer Reviews
+            </Badge>
+            <h2 className="text-3xl font-semibold">What Our Customers Say</h2>
+            <p className="text-muted-foreground">Join thousands of satisfied customers worldwide</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                name: "M. Chen",
-                role: "E-commerce Owner",
-                rating: 5,
-                review: "Set up my entire dropshipping operation in a weekend. The automation handles everything while I focus on scaling. Revenue doubled in 3 months.",
-                verified: true,
-              },
-              {
-                name: "J. Rodriguez",
-                role: "Digital Creator",
-                rating: 5,
-                review: "The digital asset marketplace is a game-changer. Passive income from templates I created once. Support team is incredibly responsive.",
-                verified: true,
-              },
-              {
-                name: "S. Patel",
-                role: "SaaS Founder",
-                rating: 5,
-                review: "API integration was seamless. Documentation is top-notch. My dev team had us up and running in hours, not weeks.",
-                verified: true,
-              },
-              {
-                name: "A. Thompson",
-                role: "Marketing Agency",
-                rating: 5,
-                review: "Lead generation service delivers quality contacts consistently. ROI has been phenomenal. Worth every penny.",
-                verified: true,
-              },
-              {
-                name: "K. Williams",
-                role: "Content Publisher",
-                rating: 5,
-                review: "Managing multiple content sites used to be a nightmare. Now it's completely hands-off. The SEO tools alone are worth the subscription.",
-                verified: true,
-              },
-              {
-                name: "R. Martinez",
-                role: "Wholesale Buyer",
-                rating: 5,
-                review: "Best wholesale prices I've found online. Fast shipping, quality products, and the bulk discounts are unbeatable.",
-                verified: true,
-              },
-              {
-                name: "L. Anderson",
-                role: "Affiliate Marketer",
-                rating: 5,
-                review: "Finally found a platform that actually pays on time. The affiliate tracking is accurate and the commission rates are the best I've seen.",
-                verified: true,
-              },
-              {
-                name: "D. Kim",
-                role: "Startup CEO",
-                rating: 5,
-                review: "Licensing hub saved us months of legal headaches. Clear terms, fair pricing, and professional support. Highly recommend for any tech company.",
-                verified: true,
-              },
-              {
-                name: "T. Brooks",
-                role: "Data Engineer",
-                rating: 5,
-                review: "The API uptime is incredible. 99.9% as promised. Integration docs are crystal clear. Best data service we've worked with.",
-                verified: true,
-              },
-            ].map((testimonial, index) => (
+            {testimonials.map((testimonial, index) => (
               <Card key={index} className="relative" data-testid={`card-review-${index}`}>
                 <CardContent className="p-6 space-y-4">
                   <Quote className="w-8 h-8 text-primary/20 absolute top-4 right-4" />
@@ -331,7 +660,7 @@ export default function Services() {
             ))}
           </div>
 
-          <div className="flex justify-center pt-4">
+          <div className="flex justify-center">
             <div className="flex items-center gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <div className="flex -space-x-1">
@@ -346,39 +675,99 @@ export default function Services() {
           </div>
         </section>
 
-        <section className="pb-12">
-          <Card className="bg-primary text-primary-foreground">
-            <CardContent className="p-8 text-center space-y-4">
-              <h2 className="text-2xl font-semibold">Ready to Get Started?</h2>
-              <p className="text-primary-foreground/80 max-w-xl mx-auto">
+        <section id="faq" className="py-16 space-y-8">
+          <div className="text-center space-y-2">
+            <Badge variant="secondary" className="gap-1">
+              <HelpCircle className="w-3 h-3" />
+              FAQ
+            </Badge>
+            <h2 className="text-3xl font-semibold">Frequently Asked Questions</h2>
+            <p className="text-muted-foreground">Everything you need to know before getting started</p>
+          </div>
+          
+          <div className="max-w-3xl mx-auto">
+            <Accordion type="single" collapsible className="space-y-2">
+              {faqs.map((faq, index) => (
+                <AccordionItem key={index} value={`faq-${index}`} className="border rounded-md px-4" data-testid={`accordion-faq-${index}`}>
+                  <AccordionTrigger className="text-left hover:no-underline">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+
+          <div className="text-center">
+            <p className="text-muted-foreground mb-4">Still have questions?</p>
+            <Button variant="outline" className="gap-2" data-testid="button-contact-support">
+              <Headphones className="w-4 h-4" />
+              Contact Support
+            </Button>
+          </div>
+        </section>
+
+        <section className="py-12">
+          <Card className="bg-primary text-primary-foreground overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/80" />
+            <CardContent className="p-8 md:p-12 text-center space-y-6 relative z-10">
+              <Sparkles className="w-12 h-12 mx-auto opacity-80" />
+              <h2 className="text-3xl font-bold">Ready to Get Started?</h2>
+              <p className="text-primary-foreground/80 max-w-xl mx-auto text-lg">
                 Join thousands of satisfied customers using our automated business solutions. 
-                Browse our services above and find the perfect fit for your needs.
+                Start building your success story today.
               </p>
-              <div className="flex items-center justify-center gap-3 pt-2">
-                <Badge variant="secondary" className="bg-primary-foreground/20 text-primary-foreground border-0">
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <Button size="lg" variant="secondary" className="gap-2" data-testid="button-cta-browse">
+                  Browse Services
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+                <Button size="lg" variant="outline" className="gap-2 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10" data-testid="button-cta-contact">
+                  <MessageCircle className="w-4 h-4" />
+                  Talk to Sales
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-4 pt-4 text-sm text-primary-foreground/70">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
                   24/7 Automated
-                </Badge>
-                <Badge variant="secondary" className="bg-primary-foreground/20 text-primary-foreground border-0">
-                  Instant Delivery
-                </Badge>
-                <Badge variant="secondary" className="bg-primary-foreground/20 text-primary-foreground border-0">
-                  Secure Checkout
-                </Badge>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4" />
+                  Instant Access
+                </div>
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4" />
+                  Secure & Private
+                </div>
               </div>
             </CardContent>
           </Card>
         </section>
 
-        <footer className="border-t pt-8 pb-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4" />
-              <span>StevRay StealthForge</span>
+        <footer className="border-t py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <img 
+                src={logoImage} 
+                alt="StevRay StealthForge" 
+                className="w-8 h-8 rounded-lg object-cover"
+              />
+              <span className="font-semibold">StevRay StealthForge</span>
             </div>
-            <div className="flex items-center gap-6">
-              <span>Privacy Policy</span>
-              <span>Terms of Service</span>
-              <span>Contact Support</span>
+            <nav className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+              <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
+              <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
+              <a href="#" className="hover:text-foreground transition-colors">Contact Support</a>
+              <a href="#" className="hover:text-foreground transition-colors">Refund Policy</a>
+            </nav>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Shield className="w-4 h-4" />
+                <span>Secure Payments</span>
+              </div>
             </div>
           </div>
         </footer>
