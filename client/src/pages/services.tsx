@@ -250,9 +250,12 @@ export default function Services() {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
+    const previousTitle = document.title;
+    const metaDescription = document.querySelector('meta[name="description"]');
+    const previousDescription = metaDescription?.getAttribute("content") || "";
+    
     document.title = "StevRay StealthForge - Premium Automated Business Solutions";
     
-    const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
       metaDescription.setAttribute("content", "Discover premium automated business solutions including content networks, SaaS tools, digital assets, e-commerce, and API services. Start growing your business on autopilot today.");
     }
@@ -282,6 +285,10 @@ export default function Services() {
     document.head.appendChild(script);
 
     return () => {
+      document.title = previousTitle;
+      if (metaDescription) {
+        metaDescription.setAttribute("content", previousDescription);
+      }
       const scriptToRemove = document.getElementById("faq-schema");
       if (scriptToRemove) {
         scriptToRemove.remove();
