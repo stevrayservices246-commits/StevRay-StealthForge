@@ -9,6 +9,8 @@ import {
   insertPaymentEventSchema,
   insertAutomationTaskSchema,
   insertBackupJobSchema,
+  insertABTestSchema,
+  updateABTestSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(
@@ -363,6 +365,105 @@ export async function registerRoutes(
       res.json(job);
     } catch (error) {
       res.status(500).json({ message: "Failed to run backup job" });
+    }
+  });
+
+  // A/B Tests
+  app.get("/api/ab-tests", async (req, res) => {
+    try {
+      const tests = await storage.getABTests();
+      res.json(tests);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch A/B tests" });
+    }
+  });
+
+  app.get("/api/ab-tests/:id", async (req, res) => {
+    try {
+      const test = await storage.getABTest(req.params.id);
+      if (!test) {
+        return res.status(404).json({ message: "A/B test not found" });
+      }
+      res.json(test);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch A/B test" });
+    }
+  });
+
+  app.post("/api/ab-tests", async (req, res) => {
+    try {
+      const parsed = insertABTestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const test = await storage.createABTest(parsed.data);
+      res.status(201).json(test);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create A/B test" });
+    }
+  });
+
+  app.patch("/api/ab-tests/:id", async (req, res) => {
+    try {
+      const parsed = updateABTestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      }
+      const test = await storage.updateABTest(req.params.id, parsed.data);
+      if (!test) {
+        return res.status(404).json({ message: "A/B test not found" });
+      }
+      res.json(test);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update A/B test" });
+    }
+  });
+
+  app.post("/api/ab-tests/:id/start", async (req, res) => {
+    try {
+      const test = await storage.startABTest(req.params.id);
+      if (!test) {
+        return res.status(404).json({ message: "A/B test not found" });
+      }
+      res.json(test);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to start A/B test" });
+    }
+  });
+
+  app.post("/api/ab-tests/:id/pause", async (req, res) => {
+    try {
+      const test = await storage.pauseABTest(req.params.id);
+      if (!test) {
+        return res.status(404).json({ message: "A/B test not found" });
+      }
+      res.json(test);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to pause A/B test" });
+    }
+  });
+
+  app.post("/api/ab-tests/:id/complete", async (req, res) => {
+    try {
+      const test = await storage.completeABTest(req.params.id);
+      if (!test) {
+        return res.status(404).json({ message: "A/B test not found" });
+      }
+      res.json(test);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to complete A/B test" });
+    }
+  });
+
+  app.delete("/api/ab-tests/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteABTest(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "A/B test not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete A/B test" });
     }
   });
 

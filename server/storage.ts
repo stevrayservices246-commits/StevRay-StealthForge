@@ -17,6 +17,8 @@ import {
   type InsertAutomationTask,
   type BackupJob,
   type InsertBackupJob,
+  type ABTest,
+  type InsertABTest,
   type DashboardStats,
   type KPISummary,
 } from "@shared/schema";
@@ -75,6 +77,16 @@ export interface IStorage {
   updateBackupJob(id: string, data: Partial<BackupJob>): Promise<BackupJob | undefined>;
   runBackupJob(id: string): Promise<BackupJob | undefined>;
 
+  // A/B Tests
+  getABTests(): Promise<ABTest[]>;
+  getABTest(id: string): Promise<ABTest | undefined>;
+  createABTest(test: InsertABTest): Promise<ABTest>;
+  updateABTest(id: string, data: Partial<ABTest>): Promise<ABTest | undefined>;
+  startABTest(id: string): Promise<ABTest | undefined>;
+  pauseABTest(id: string): Promise<ABTest | undefined>;
+  completeABTest(id: string): Promise<ABTest | undefined>;
+  deleteABTest(id: string): Promise<boolean>;
+
   // Dashboard
   getDashboardStats(): Promise<DashboardStats>;
 }
@@ -89,6 +101,7 @@ export class MemStorage implements IStorage {
   private paymentEvents: Map<string, PaymentEvent>;
   private automationTasks: Map<string, AutomationTask>;
   private backupJobs: Map<string, BackupJob>;
+  private abTests: Map<string, ABTest>;
 
   constructor() {
     this.users = new Map();
@@ -100,6 +113,7 @@ export class MemStorage implements IStorage {
     this.paymentEvents = new Map();
     this.automationTasks = new Map();
     this.backupJobs = new Map();
+    this.abTests = new Map();
 
     this.seedData();
   }
@@ -522,6 +536,203 @@ export class MemStorage implements IStorage {
     }, 5000);
 
     return updated;
+  }
+
+  // A/B Tests
+  async getABTests(): Promise<ABTest[]> {
+    return Array.from(this.abTests.values());
+  }
+
+  async getABTest(id: string): Promise<ABTest | undefined> {
+    return this.abTests.get(id);
+  }
+
+  async createABTest(test: InsertABTest): Promise<ABTest> {
+    const id = randomUUID();
+    const newTest: ABTest = {
+      id,
+      name: test.name,
+      streamId: test.streamId,
+      type: test.type,
+      status: test.status || "draft",
+      startDate: test.startDate || null,
+      endDate: test.endDate || null,
+      trafficSplit: test.trafficSplit ?? 50,
+      controlConfig: test.controlConfig || null,
+      variantConfig: test.variantConfig || null,
+      controlVisitors: test.controlVisitors ?? 0,
+      variantVisitors: test.variantVisitors ?? 0,
+      controlConversions: test.controlConversions ?? 0,
+      variantConversions: test.variantConversions ?? 0,
+      controlRevenue: test.controlRevenue ?? 0,
+      variantRevenue: test.variantRevenue ?? 0,
+      winner: test.winner || null,
+      confidenceLevel: test.confidenceLevel ?? 0,
+    };
+    this.abTests.set(id, newTest);
+    return newTest;
+  }
+
+  async updateABTest(id: string, data: Partial<ABTest>): Promise<ABTest | undefined> {
+    const test = this.abTests.get(id);
+    if (!test) return undefined;
+    const updated = { ...test, ...data };
+    this.abTests.set(id, updated);
+    return updated;
+  }
+
+  async startABTest(id: string): Promise<ABTest | undefined> {
+    const test = this.abTests.get(id);
+    if (!test) return undefined;
+    const now = new Date().toISOString().split("T")[0];
+    const updated = {
+      ...test,
+      status: "running",
+      startDate: test.startDate || now,
+    };
+    this.abTests.set(id, updated);
+    
+    // Simulate data collection for running tests
+    this.simulateABTestData(id);
+    
+    return updated;
+  }
+
+  async pauseABTest(id: string): Promise<ABTest | undefined> {
+    const test = this.abTests.get(id);
+    if (!test) return undefined;
+    const updated = { ...test, status: "paused" };
+    this.abTests.set(id, updated);
+    return updated;
+  }
+
+  async completeABTest(id: string): Promise<ABTest | undefined> {
+    const test = this.abTests.get(id);
+    if (!test) return undefined;
+    const now = new Date().toISOString().split("T")[0];
+    
+    // Calculate conversion rates
+    const controlRate = test.controlVisitors > 0 ? test.controlConversions / test.controlVisitors : 0;
+    const variantRate = test.variantVisitors > 0 ? test.variantConversions / test.variantVisitors : 0;
+    
+    // Calculate statistical confidence using two-proportion z-test approximation
+    const confidenceLevel = this.calculateConfidence(
+      test.controlConversions,
+      test.controlVisitors,
+      test.variantConversions,
+      test.variantVisitors
+    );
+    
+    // Determine winner based on conversion rates with statistical significance
+    let winner = "none";
+    if (confidenceLevel >= 95) {
+      if (variantRate > controlRate) {
+        winner = "variant";
+      } else if (controlRate > variantRate) {
+        winner = "control";
+      }
+    }
+    
+    const updated = {
+      ...test,
+      status: "completed",
+      endDate: now,
+      winner,
+      confidenceLevel,
+    };
+    this.abTests.set(id, updated);
+    return updated;
+  }
+
+  private calculateConfidence(
+    controlConversions: number,
+    controlVisitors: number,
+    variantConversions: number,
+    variantVisitors: number
+  ): number {
+    // Need minimum sample size for meaningful results
+    if (controlVisitors < 30 || variantVisitors < 30) {
+      return Math.min((controlVisitors + variantVisitors) / 60 * 50, 50);
+    }
+
+    const p1 = controlConversions / controlVisitors;
+    const p2 = variantConversions / variantVisitors;
+    const n1 = controlVisitors;
+    const n2 = variantVisitors;
+
+    // Pooled proportion
+    const pooled = (controlConversions + variantConversions) / (n1 + n2);
+    
+    // Standard error
+    const se = Math.sqrt(pooled * (1 - pooled) * (1/n1 + 1/n2));
+    
+    if (se === 0) return 50;
+    
+    // Z-score
+    const z = Math.abs(p2 - p1) / se;
+    
+    // Convert z-score to confidence level (approximation)
+    // z=1.645 -> 90%, z=1.96 -> 95%, z=2.576 -> 99%
+    let confidence: number;
+    if (z < 1.0) {
+      confidence = 50 + (z / 1.0) * 18;
+    } else if (z < 1.645) {
+      confidence = 68 + ((z - 1.0) / 0.645) * 22;
+    } else if (z < 1.96) {
+      confidence = 90 + ((z - 1.645) / 0.315) * 5;
+    } else if (z < 2.576) {
+      confidence = 95 + ((z - 1.96) / 0.616) * 4;
+    } else {
+      confidence = 99;
+    }
+    
+    return Math.min(Math.round(confidence * 10) / 10, 99.9);
+  }
+
+  async deleteABTest(id: string): Promise<boolean> {
+    return this.abTests.delete(id);
+  }
+
+  private simulateABTestData(id: string) {
+    const interval = setInterval(() => {
+      const test = this.abTests.get(id);
+      if (!test || test.status !== "running") {
+        clearInterval(interval);
+        return;
+      }
+      
+      // Add random visitors and conversions
+      const controlNewVisitors = Math.floor(Math.random() * 50) + 10;
+      const variantNewVisitors = Math.floor(Math.random() * 50) + 10;
+      const controlNewConversions = Math.floor(controlNewVisitors * (0.02 + Math.random() * 0.03));
+      const variantNewConversions = Math.floor(variantNewVisitors * (0.025 + Math.random() * 0.035));
+      const avgOrderValue = 50 + Math.random() * 100;
+      
+      const newControlVisitors = test.controlVisitors + controlNewVisitors;
+      const newVariantVisitors = test.variantVisitors + variantNewVisitors;
+      const newControlConversions = test.controlConversions + controlNewConversions;
+      const newVariantConversions = test.variantConversions + variantNewConversions;
+      
+      // Calculate real confidence based on accumulated data
+      const confidenceLevel = this.calculateConfidence(
+        newControlConversions,
+        newControlVisitors,
+        newVariantConversions,
+        newVariantVisitors
+      );
+      
+      const updated = {
+        ...test,
+        controlVisitors: newControlVisitors,
+        variantVisitors: newVariantVisitors,
+        controlConversions: newControlConversions,
+        variantConversions: newVariantConversions,
+        controlRevenue: test.controlRevenue + controlNewConversions * avgOrderValue,
+        variantRevenue: test.variantRevenue + variantNewConversions * avgOrderValue,
+        confidenceLevel,
+      };
+      this.abTests.set(id, updated);
+    }, 5000);
   }
 
   // Dashboard

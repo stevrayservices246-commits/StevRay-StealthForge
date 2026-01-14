@@ -162,6 +162,54 @@ export const insertBackupJobSchema = createInsertSchema(backupJobs).omit({ id: t
 export type InsertBackupJob = z.infer<typeof insertBackupJobSchema>;
 export type BackupJob = typeof backupJobs.$inferSelect;
 
+// A/B Tests
+export const abTestStatuses = ["draft", "running", "paused", "completed"] as const;
+export type ABTestStatus = typeof abTestStatuses[number];
+
+export const abTestTypes = ["pricing", "content", "layout", "cta", "offer"] as const;
+export type ABTestType = typeof abTestTypes[number];
+
+export const abTests = pgTable("ab_tests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  streamId: varchar("stream_id").notNull(),
+  type: text("type").notNull(),
+  status: text("status").notNull().default("draft"),
+  startDate: text("start_date"),
+  endDate: text("end_date"),
+  trafficSplit: integer("traffic_split").notNull().default(50),
+  controlConfig: jsonb("control_config"),
+  variantConfig: jsonb("variant_config"),
+  controlVisitors: integer("control_visitors").notNull().default(0),
+  variantVisitors: integer("variant_visitors").notNull().default(0),
+  controlConversions: integer("control_conversions").notNull().default(0),
+  variantConversions: integer("variant_conversions").notNull().default(0),
+  controlRevenue: real("control_revenue").notNull().default(0),
+  variantRevenue: real("variant_revenue").notNull().default(0),
+  winner: text("winner"),
+  confidenceLevel: real("confidence_level").notNull().default(0),
+});
+
+export const insertABTestSchema = createInsertSchema(abTests).omit({ id: true }).extend({
+  name: z.string().min(1, "Name is required"),
+  streamId: z.string().min(1, "Stream ID is required"),
+  type: z.enum(abTestTypes),
+  status: z.enum(abTestStatuses).optional().default("draft"),
+  trafficSplit: z.number().min(10).max(90).optional().default(50),
+});
+
+export const updateABTestSchema = z.object({
+  name: z.string().min(1).optional(),
+  type: z.enum(abTestTypes).optional(),
+  trafficSplit: z.number().min(10).max(90).optional(),
+  controlConfig: z.any().optional(),
+  variantConfig: z.any().optional(),
+});
+
+export type InsertABTest = z.infer<typeof insertABTestSchema>;
+export type UpdateABTest = z.infer<typeof updateABTestSchema>;
+export type ABTest = typeof abTests.$inferSelect;
+
 // KPI Summary Type (derived, not persisted)
 export interface KPISummary {
   totalRevenue: number;

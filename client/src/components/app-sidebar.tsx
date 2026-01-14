@@ -11,6 +11,7 @@ import {
   Store,
   Lock,
   Unlock,
+  FlaskConical,
 } from "lucide-react";
 import logoImage from "@assets/PRIMARY_LOGO_1768329882280.png";
 import {
@@ -32,6 +33,7 @@ import { useAuth } from "@/lib/auth-context";
 const adminNavItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Revenue Streams", url: "/revenue", icon: TrendingUp },
+  { title: "A/B Testing", url: "/ab-testing", icon: FlaskConical },
   { title: "VA Management", url: "/va", icon: Users },
   { title: "Automation", url: "/automation", icon: Zap },
   { title: "Payments", url: "/payments", icon: CreditCard },

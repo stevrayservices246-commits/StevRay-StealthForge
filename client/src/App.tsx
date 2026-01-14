@@ -16,6 +16,7 @@ import Backups from "@/pages/backups";
 import Settings from "@/pages/settings";
 import CustomerJourney from "@/pages/customer-journey";
 import Services from "@/pages/services";
+import ABTesting from "@/pages/ab-testing";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/settings" component={Settings} />
       <Route path="/journey" component={CustomerJourney} />
       <Route path="/services" component={Services} />
+      <Route path="/ab-testing" component={ABTesting} />
       <Route component={NotFound} />
     </Switch>
   );
