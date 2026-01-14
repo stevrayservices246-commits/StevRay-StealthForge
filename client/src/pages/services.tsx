@@ -38,6 +38,17 @@ import {
   Briefcase,
   Code,
   Palette,
+  Calculator,
+  Compass,
+  PieChart,
+  Play,
+  DollarSign,
+  Percent,
+  BarChart3,
+  Activity,
+  Eye,
+  Share2,
+  Copy,
 } from "lucide-react";
 import { SiPaypal, SiGooglepay } from "react-icons/si";
 import logoImage from "@assets/PRIMARY_LOGO_1768329882280.png";
@@ -245,9 +256,127 @@ const testimonials = [
   },
 ];
 
+const nicheData = [
+  { niche: "Health & Fitness", competition: "High", potential: "$50K-200K/mo", difficulty: 7, trending: true },
+  { niche: "Personal Finance", competition: "High", potential: "$30K-150K/mo", difficulty: 8, trending: true },
+  { niche: "Pet Care", competition: "Medium", potential: "$20K-80K/mo", difficulty: 5, trending: true },
+  { niche: "Home Automation", competition: "Medium", potential: "$25K-100K/mo", difficulty: 6, trending: true },
+  { niche: "Sustainable Living", competition: "Low", potential: "$15K-60K/mo", difficulty: 4, trending: true },
+  { niche: "Remote Work Tools", competition: "High", potential: "$40K-180K/mo", difficulty: 7, trending: false },
+  { niche: "Language Learning", competition: "Medium", potential: "$20K-90K/mo", difficulty: 5, trending: false },
+  { niche: "Gardening", competition: "Low", potential: "$10K-40K/mo", difficulty: 3, trending: false },
+  { niche: "Parenting", competition: "Medium", potential: "$25K-100K/mo", difficulty: 5, trending: false },
+  { niche: "Photography", competition: "Medium", potential: "$15K-70K/mo", difficulty: 6, trending: false },
+];
+
+const demoStats = {
+  totalRevenue: 847592,
+  monthlyGrowth: 23.5,
+  activeStreams: 9,
+  automationTasks: 156,
+  vaTeamSize: 12,
+  uptimePercent: 99.97,
+  revenueStreams: [
+    { name: "Content Sites", revenue: 182450, growth: 18 },
+    { name: "Micro-SaaS", revenue: 156320, growth: 32 },
+    { name: "Affiliate", revenue: 124890, growth: 15 },
+    { name: "Digital Assets", revenue: 98760, growth: 28 },
+    { name: "E-Commerce", revenue: 87430, growth: 12 },
+    { name: "API Services", revenue: 76540, growth: 45 },
+    { name: "Lead Gen", revenue: 65430, growth: 22 },
+    { name: "Licensing", revenue: 34560, growth: 8 },
+    { name: "Wholesale", revenue: 21212, growth: 5 },
+  ],
+  recentActivity: [
+    { type: "sale", message: "New API subscription: Enterprise Plan", time: "2 min ago", amount: 499 },
+    { type: "automation", message: "Content published: 15 articles syndicated", time: "15 min ago" },
+    { type: "payment", message: "Affiliate commission received", time: "1 hour ago", amount: 1250 },
+    { type: "va", message: "VA completed: Customer support batch", time: "2 hours ago" },
+    { type: "backup", message: "System backup completed successfully", time: "3 hours ago" },
+  ],
+};
+
 export default function Services() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  
+  const [revenueModel, setRevenueModel] = useState({
+    type: "saas",
+    monthlyPrice: 29,
+    customers: 100,
+    churnRate: 5,
+    growthRate: 10,
+  });
+  const [revenueResult, setRevenueResult] = useState<null | { monthly: number; yearly: number; projectedYear2: number }>(null);
+
+  const [nicheFilters, setNicheFilters] = useState({ competition: "all", trending: false });
+  
+  const [affiliateCalc, setAffiliateCalc] = useState({
+    traffic: 10000,
+    conversionRate: 2,
+    averageCommission: 50,
+    cookieDays: 30,
+  });
+  const [affiliateResult, setAffiliateResult] = useState<null | { monthly: number; yearly: number; roi: number }>(null);
+
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const calculateRevenue = () => {
+    const { monthlyPrice, customers, churnRate, growthRate } = revenueModel;
+    const monthly = monthlyPrice * customers;
+    const yearlyChurn = 1 - (churnRate / 100);
+    const yearlyGrowth = 1 + (growthRate / 100);
+    const yearly = monthly * 12 * Math.pow(yearlyChurn, 12) * Math.pow(yearlyGrowth, 12) * 0.85;
+    const projectedYear2 = yearly * Math.pow(yearlyGrowth, 12) * 1.15;
+    setRevenueResult({ monthly, yearly: Math.round(yearly), projectedYear2: Math.round(projectedYear2) });
+  };
+
+  const calculateAffiliateROI = () => {
+    const { traffic, conversionRate, averageCommission } = affiliateCalc;
+    const conversions = (traffic * conversionRate) / 100;
+    const monthly = conversions * averageCommission;
+    const yearly = monthly * 12;
+    const roi = ((monthly - 500) / 500) * 100;
+    setAffiliateResult({ monthly: Math.round(monthly), yearly: Math.round(yearly), roi: Math.round(roi) });
+  };
+
+  const filteredNiches = nicheData.filter((niche) => {
+    const matchesCompetition = nicheFilters.competition === "all" || niche.competition.toLowerCase() === nicheFilters.competition;
+    const matchesTrending = !nicheFilters.trending || niche.trending;
+    return matchesCompetition && matchesTrending;
+  });
+
+  const copyDemoLink = () => {
+    navigator.clipboard.writeText(window.location.href + "?demo=true");
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const shareRevenueResult = () => {
+    if (!revenueResult) return;
+    const shareText = `Revenue Calculator Results:\n` +
+      `Business Model: ${revenueModel.type}\n` +
+      `Monthly: $${revenueResult.monthly.toLocaleString()}\n` +
+      `Year 1: $${revenueResult.yearly.toLocaleString()}\n` +
+      `Year 2: $${revenueResult.projectedYear2.toLocaleString()}\n\n` +
+      `Calculate yours: ${window.location.origin}/services`;
+    navigator.clipboard.writeText(shareText);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const shareAffiliateResult = () => {
+    if (!affiliateResult) return;
+    const shareText = `Affiliate ROI Calculator Results:\n` +
+      `Monthly Traffic: ${affiliateCalc.traffic.toLocaleString()}\n` +
+      `Monthly Earnings: $${affiliateResult.monthly.toLocaleString()}\n` +
+      `Yearly Earnings: $${affiliateResult.yearly.toLocaleString()}\n` +
+      `ROI: ${affiliateResult.roi}%\n\n` +
+      `Calculate yours: ${window.location.origin}/services`;
+    navigator.clipboard.writeText(shareText);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -380,18 +509,26 @@ export default function Services() {
         <section id="services" className="py-12 space-y-8">
           <Tabs defaultValue="browse" className="space-y-8">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <TabsList className="grid grid-cols-3 w-full sm:w-auto">
+              <TabsList className="grid grid-cols-5 w-full sm:w-auto">
                 <TabsTrigger value="browse" className="gap-2" data-testid="tab-browse">
                   <LayoutGrid className="w-4 h-4" />
-                  Browse
+                  <span className="hidden sm:inline">Browse</span>
                 </TabsTrigger>
                 <TabsTrigger value="popular" className="gap-2" data-testid="tab-popular">
                   <Star className="w-4 h-4" />
-                  Popular
+                  <span className="hidden sm:inline">Popular</span>
+                </TabsTrigger>
+                <TabsTrigger value="tools" className="gap-2" data-testid="tab-tools">
+                  <Calculator className="w-4 h-4" />
+                  <span className="hidden sm:inline">Free Tools</span>
+                </TabsTrigger>
+                <TabsTrigger value="demo" className="gap-2" data-testid="tab-demo">
+                  <Play className="w-4 h-4" />
+                  <span className="hidden sm:inline">Demo</span>
                 </TabsTrigger>
                 <TabsTrigger value="pricing" className="gap-2" data-testid="tab-pricing">
                   <CreditCard className="w-4 h-4" />
-                  Pricing
+                  <span className="hidden sm:inline">Pricing</span>
                 </TabsTrigger>
               </TabsList>
               <div className="relative w-full sm:w-72">
@@ -621,6 +758,479 @@ export default function Services() {
                   </tbody>
                 </table>
               </div>
+            </TabsContent>
+
+            <TabsContent value="tools" className="space-y-8">
+              <div className="text-center space-y-2">
+                <Badge variant="secondary" className="gap-1">
+                  <Sparkles className="w-3 h-3" />
+                  100% Free
+                </Badge>
+                <h2 className="text-2xl font-semibold">Free Business Tools</h2>
+                <p className="text-muted-foreground">Calculate, plan, and optimize your business - no signup required</p>
+              </div>
+
+              <Tabs defaultValue="revenue" className="space-y-6">
+                <TabsList className="grid grid-cols-3 w-full max-w-md mx-auto">
+                  <TabsTrigger value="revenue" className="gap-2" data-testid="tool-revenue">
+                    <DollarSign className="w-4 h-4" />
+                    Revenue
+                  </TabsTrigger>
+                  <TabsTrigger value="niche" className="gap-2" data-testid="tool-niche">
+                    <Compass className="w-4 h-4" />
+                    Niche Finder
+                  </TabsTrigger>
+                  <TabsTrigger value="affiliate" className="gap-2" data-testid="tool-affiliate">
+                    <Percent className="w-4 h-4" />
+                    Affiliate ROI
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="revenue">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Calculator className="w-5 h-5 text-primary" />
+                        Revenue Model Calculator
+                      </CardTitle>
+                      <CardDescription>
+                        Estimate your potential revenue across different business models
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Business Model</label>
+                            <select
+                              value={revenueModel.type}
+                              onChange={(e) => setRevenueModel({...revenueModel, type: e.target.value})}
+                              className="w-full p-2 rounded-md border bg-background"
+                              data-testid="select-model-type"
+                            >
+                              <option value="saas">SaaS / Subscription</option>
+                              <option value="ecommerce">E-Commerce</option>
+                              <option value="content">Content / Ads</option>
+                              <option value="affiliate">Affiliate Marketing</option>
+                              <option value="digital">Digital Products</option>
+                            </select>
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Monthly Price / Average Order ($)</label>
+                            <input
+                              type="number"
+                              value={revenueModel.monthlyPrice}
+                              onChange={(e) => setRevenueModel({...revenueModel, monthlyPrice: Number(e.target.value)})}
+                              className="w-full p-2 rounded-md border bg-background"
+                              data-testid="input-monthly-price"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Number of Customers / Orders per Month</label>
+                            <input
+                              type="number"
+                              value={revenueModel.customers}
+                              onChange={(e) => setRevenueModel({...revenueModel, customers: Number(e.target.value)})}
+                              className="w-full p-2 rounded-md border bg-background"
+                              data-testid="input-customers"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <label className="text-sm font-medium">Monthly Churn Rate (%)</label>
+                              <input
+                                type="number"
+                                value={revenueModel.churnRate}
+                                onChange={(e) => setRevenueModel({...revenueModel, churnRate: Number(e.target.value)})}
+                                className="w-full p-2 rounded-md border bg-background"
+                                data-testid="input-churn"
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <label className="text-sm font-medium">Monthly Growth (%)</label>
+                              <input
+                                type="number"
+                                value={revenueModel.growthRate}
+                                onChange={(e) => setRevenueModel({...revenueModel, growthRate: Number(e.target.value)})}
+                                className="w-full p-2 rounded-md border bg-background"
+                                data-testid="input-growth"
+                              />
+                            </div>
+                          </div>
+                          <Button onClick={calculateRevenue} className="w-full gap-2" data-testid="button-calculate-revenue">
+                            <Calculator className="w-4 h-4" />
+                            Calculate Revenue
+                          </Button>
+                        </div>
+                        <div className="space-y-4">
+                          {revenueResult ? (
+                            <div className="space-y-4">
+                              <Card className="bg-primary/5 border-primary/20">
+                                <CardContent className="p-4 text-center">
+                                  <p className="text-sm text-muted-foreground">Monthly Revenue</p>
+                                  <p className="text-3xl font-bold text-primary" data-testid="text-monthly-revenue">
+                                    ${revenueResult.monthly.toLocaleString()}
+                                  </p>
+                                </CardContent>
+                              </Card>
+                              <Card className="bg-green-500/5 border-green-500/20">
+                                <CardContent className="p-4 text-center">
+                                  <p className="text-sm text-muted-foreground">Projected Year 1</p>
+                                  <p className="text-3xl font-bold text-green-600" data-testid="text-yearly-revenue">
+                                    ${revenueResult.yearly.toLocaleString()}
+                                  </p>
+                                </CardContent>
+                              </Card>
+                              <Card className="bg-blue-500/5 border-blue-500/20">
+                                <CardContent className="p-4 text-center">
+                                  <p className="text-sm text-muted-foreground">Projected Year 2</p>
+                                  <p className="text-3xl font-bold text-blue-600" data-testid="text-year2-revenue">
+                                    ${revenueResult.projectedYear2.toLocaleString()}
+                                  </p>
+                                </CardContent>
+                              </Card>
+                              <Button variant="outline" className="w-full gap-2" onClick={shareRevenueResult} data-testid="button-share-result">
+                                {copiedLink ? <CheckCircle className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                                {copiedLink ? "Results Copied!" : "Share Results"}
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="h-full flex items-center justify-center text-center p-8 border-2 border-dashed rounded-lg">
+                              <div className="space-y-2">
+                                <BarChart3 className="w-12 h-12 text-muted-foreground mx-auto" />
+                                <p className="text-muted-foreground">Enter your business metrics and click calculate to see projections</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="niche">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Compass className="w-5 h-5 text-primary" />
+                        Niche Finder
+                      </CardTitle>
+                      <CardDescription>
+                        Discover profitable niches based on competition level and market potential
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      <div className="flex flex-wrap gap-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Competition Level</label>
+                          <select
+                            value={nicheFilters.competition}
+                            onChange={(e) => setNicheFilters({...nicheFilters, competition: e.target.value})}
+                            className="p-2 rounded-md border bg-background"
+                            data-testid="select-competition"
+                          >
+                            <option value="all">All Levels</option>
+                            <option value="low">Low Competition</option>
+                            <option value="medium">Medium Competition</option>
+                            <option value="high">High Competition</option>
+                          </select>
+                        </div>
+                        <div className="flex items-end gap-2">
+                          <Button
+                            variant={nicheFilters.trending ? "default" : "outline"}
+                            onClick={() => setNicheFilters({...nicheFilters, trending: !nicheFilters.trending})}
+                            className="gap-2"
+                            data-testid="button-trending"
+                          >
+                            <TrendingUp className="w-4 h-4" />
+                            Trending Only
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {filteredNiches.map((niche) => (
+                          <Card key={niche.niche} className="hover-elevate" data-testid={`card-niche-${niche.niche.toLowerCase().replace(/\s+/g, "-")}`}>
+                            <CardContent className="p-4 space-y-3">
+                              <div className="flex items-start justify-between gap-2">
+                                <h3 className="font-semibold">{niche.niche}</h3>
+                                {niche.trending && (
+                                  <Badge className="gap-1 bg-green-500">
+                                    <TrendingUp className="w-3 h-3" />
+                                    Trending
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-sm">
+                                <div>
+                                  <p className="text-muted-foreground">Competition</p>
+                                  <Badge variant={niche.competition === "Low" ? "secondary" : niche.competition === "Medium" ? "outline" : "destructive"}>
+                                    {niche.competition}
+                                  </Badge>
+                                </div>
+                                <div>
+                                  <p className="text-muted-foreground">Potential</p>
+                                  <p className="font-semibold text-green-600">{niche.potential}</p>
+                                </div>
+                              </div>
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-muted-foreground">Difficulty Score</span>
+                                  <span>{niche.difficulty}/10</span>
+                                </div>
+                                <div className="w-full bg-muted rounded-full h-2">
+                                  <div
+                                    className={`h-2 rounded-full ${niche.difficulty <= 4 ? "bg-green-500" : niche.difficulty <= 6 ? "bg-yellow-500" : "bg-red-500"}`}
+                                    style={{ width: `${niche.difficulty * 10}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                      {filteredNiches.length === 0 && (
+                        <div className="text-center py-8">
+                          <Compass className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                          <p className="text-muted-foreground">No niches match your filters. Try adjusting the criteria.</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="affiliate">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Percent className="w-5 h-5 text-primary" />
+                        Affiliate ROI Estimator
+                      </CardTitle>
+                      <CardDescription>
+                        Calculate your potential affiliate marketing returns based on traffic and conversion rates
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Monthly Traffic (visitors)</label>
+                            <input
+                              type="number"
+                              value={affiliateCalc.traffic}
+                              onChange={(e) => setAffiliateCalc({...affiliateCalc, traffic: Number(e.target.value)})}
+                              className="w-full p-2 rounded-md border bg-background"
+                              data-testid="input-traffic"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Conversion Rate (%)</label>
+                            <input
+                              type="number"
+                              step="0.1"
+                              value={affiliateCalc.conversionRate}
+                              onChange={(e) => setAffiliateCalc({...affiliateCalc, conversionRate: Number(e.target.value)})}
+                              className="w-full p-2 rounded-md border bg-background"
+                              data-testid="input-conversion"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Average Commission ($)</label>
+                            <input
+                              type="number"
+                              value={affiliateCalc.averageCommission}
+                              onChange={(e) => setAffiliateCalc({...affiliateCalc, averageCommission: Number(e.target.value)})}
+                              className="w-full p-2 rounded-md border bg-background"
+                              data-testid="input-commission"
+                            />
+                          </div>
+                          <Button onClick={calculateAffiliateROI} className="w-full gap-2" data-testid="button-calculate-affiliate">
+                            <Calculator className="w-4 h-4" />
+                            Calculate ROI
+                          </Button>
+                        </div>
+                        <div className="space-y-4">
+                          {affiliateResult ? (
+                            <div className="space-y-4">
+                              <Card className="bg-primary/5 border-primary/20">
+                                <CardContent className="p-4 text-center">
+                                  <p className="text-sm text-muted-foreground">Monthly Earnings</p>
+                                  <p className="text-3xl font-bold text-primary" data-testid="text-affiliate-monthly">
+                                    ${affiliateResult.monthly.toLocaleString()}
+                                  </p>
+                                </CardContent>
+                              </Card>
+                              <Card className="bg-green-500/5 border-green-500/20">
+                                <CardContent className="p-4 text-center">
+                                  <p className="text-sm text-muted-foreground">Yearly Earnings</p>
+                                  <p className="text-3xl font-bold text-green-600" data-testid="text-affiliate-yearly">
+                                    ${affiliateResult.yearly.toLocaleString()}
+                                  </p>
+                                </CardContent>
+                              </Card>
+                              <Card className={`${affiliateResult.roi > 0 ? "bg-blue-500/5 border-blue-500/20" : "bg-red-500/5 border-red-500/20"}`}>
+                                <CardContent className="p-4 text-center">
+                                  <p className="text-sm text-muted-foreground">ROI (vs $500/mo ad spend)</p>
+                                  <p className={`text-3xl font-bold ${affiliateResult.roi > 0 ? "text-blue-600" : "text-red-600"}`} data-testid="text-affiliate-roi">
+                                    {affiliateResult.roi}%
+                                  </p>
+                                </CardContent>
+                              </Card>
+                              <Button variant="outline" className="w-full gap-2" onClick={shareAffiliateResult} data-testid="button-share-affiliate">
+                                {copiedLink ? <CheckCircle className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                                {copiedLink ? "Results Copied!" : "Share Results"}
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="h-full flex items-center justify-center text-center p-8 border-2 border-dashed rounded-lg">
+                              <div className="space-y-2">
+                                <PieChart className="w-12 h-12 text-muted-foreground mx-auto" />
+                                <p className="text-muted-foreground">Enter your affiliate metrics to calculate potential ROI</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
+            </TabsContent>
+
+            <TabsContent value="demo" className="space-y-8">
+              <div className="text-center space-y-2">
+                <Badge variant="secondary" className="gap-1">
+                  <Eye className="w-3 h-3" />
+                  Read-Only Demo
+                </Badge>
+                <h2 className="text-2xl font-semibold">Live Dashboard Demo</h2>
+                <p className="text-muted-foreground">See how our platform looks with sample data - no login required</p>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Card className="bg-gradient-to-br from-primary/10 to-primary/5">
+                  <CardContent className="p-4 text-center">
+                    <DollarSign className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <p className="text-2xl font-bold" data-testid="demo-total-revenue">${demoStats.totalRevenue.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">Total Revenue</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5">
+                  <CardContent className="p-4 text-center">
+                    <TrendingUp className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-green-600" data-testid="demo-growth">+{demoStats.monthlyGrowth}%</p>
+                    <p className="text-sm text-muted-foreground">Monthly Growth</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-br from-blue-500/10 to-blue-500/5">
+                  <CardContent className="p-4 text-center">
+                    <Activity className="w-8 h-8 text-blue-500 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-blue-600" data-testid="demo-streams">{demoStats.activeStreams}</p>
+                    <p className="text-sm text-muted-foreground">Revenue Streams</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-br from-purple-500/10 to-purple-500/5">
+                  <CardContent className="p-4 text-center">
+                    <Zap className="w-8 h-8 text-purple-500 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-purple-600" data-testid="demo-automation">{demoStats.automationTasks}</p>
+                    <p className="text-sm text-muted-foreground">Active Automations</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <BarChart3 className="w-5 h-5 text-primary" />
+                      Revenue by Stream
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {demoStats.revenueStreams.map((stream) => (
+                      <div key={stream.name} className="space-y-1" data-testid={`demo-stream-${stream.name.toLowerCase().replace(/\s+/g, "-")}`}>
+                        <div className="flex justify-between text-sm">
+                          <span>{stream.name}</span>
+                          <span className="font-medium">${stream.revenue.toLocaleString()}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 bg-muted rounded-full h-2">
+                            <div
+                              className="h-2 rounded-full bg-primary"
+                              style={{ width: `${(stream.revenue / demoStats.revenueStreams[0].revenue) * 100}%` }}
+                            />
+                          </div>
+                          <Badge variant="secondary" className="text-xs gap-1">
+                            <TrendingUp className="w-3 h-3" />
+                            +{stream.growth}%
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Activity className="w-5 h-5 text-primary" />
+                      Recent Activity
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {demoStats.recentActivity.map((activity, index) => (
+                      <div key={index} className="flex items-start gap-3" data-testid={`demo-activity-${index}`}>
+                        <div className={`p-2 rounded-md ${
+                          activity.type === "sale" ? "bg-green-500/10 text-green-500" :
+                          activity.type === "payment" ? "bg-blue-500/10 text-blue-500" :
+                          activity.type === "automation" ? "bg-purple-500/10 text-purple-500" :
+                          activity.type === "va" ? "bg-orange-500/10 text-orange-500" :
+                          "bg-muted text-muted-foreground"
+                        }`}>
+                          {activity.type === "sale" && <DollarSign className="w-4 h-4" />}
+                          {activity.type === "payment" && <CreditCard className="w-4 h-4" />}
+                          {activity.type === "automation" && <Zap className="w-4 h-4" />}
+                          {activity.type === "va" && <Users className="w-4 h-4" />}
+                          {activity.type === "backup" && <Database className="w-4 h-4" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm truncate">{activity.message}</p>
+                          <p className="text-xs text-muted-foreground">{activity.time}</p>
+                        </div>
+                        {activity.amount && (
+                          <Badge variant="secondary" className="text-green-600">+${activity.amount}</Badge>
+                        )}
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card className="bg-primary/5 border-primary/20">
+                <CardContent className="p-6 text-center space-y-4">
+                  <div className="flex items-center justify-center gap-2">
+                    <Rocket className="w-6 h-6 text-primary" />
+                    <h3 className="text-lg font-semibold">Ready to build your own dashboard?</h3>
+                  </div>
+                  <p className="text-muted-foreground">
+                    Start your journey to automated business income with our complete platform
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-4">
+                    <Button 
+                      size="lg" 
+                      className="gap-2"
+                      onClick={() => document.getElementById('payment')?.scrollIntoView({ behavior: 'smooth' })}
+                      data-testid="button-demo-get-started"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Get Started Now
+                    </Button>
+                    <Button variant="outline" size="lg" className="gap-2" onClick={copyDemoLink} data-testid="button-share-demo">
+                      {copiedLink ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      {copiedLink ? "Link Copied!" : "Share Demo"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </section>
