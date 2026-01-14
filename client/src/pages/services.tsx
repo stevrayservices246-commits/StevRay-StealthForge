@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -300,6 +301,17 @@ export default function Services() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   
+  const { data: healthStatus } = useQuery<{
+    status: string;
+    uptime: number;
+    uptimeFormatted: string;
+    timestamp: string;
+    checks: { server: string; database: string; automation: string };
+  }>({
+    queryKey: ["/health"],
+    refetchInterval: 60000,
+  });
+  
   const [revenueModel, setRevenueModel] = useState({
     type: "saas",
     monthlyPrice: 29,
@@ -444,6 +456,32 @@ export default function Services() {
                 className="w-10 h-10 rounded-lg object-cover"
               />
               <span className="font-semibold text-lg hidden sm:block">StevRay StealthForge</span>
+              <a 
+                href="https://stats.uptimerobot.com/stevray-stealthforge" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className={`hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium transition-colors ${
+                  healthStatus?.status === "healthy" 
+                    ? "bg-green-500/10 text-green-600 hover:bg-green-500/20" 
+                    : healthStatus 
+                      ? "bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
+                }`}
+                data-testid="link-uptime-status"
+              >
+                <span className={`w-2 h-2 rounded-full ${
+                  healthStatus?.status === "healthy" 
+                    ? "bg-green-500 animate-pulse" 
+                    : healthStatus 
+                      ? "bg-yellow-500 animate-pulse"
+                      : "bg-muted-foreground"
+                }`} />
+                {healthStatus?.status === "healthy" 
+                  ? "All Systems Operational" 
+                  : healthStatus 
+                    ? "Degraded Performance"
+                    : "Checking Status..."}
+              </a>
             </div>
             <nav className="hidden md:flex items-center gap-6 text-sm">
               <a href="#services" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-services">Services</a>
@@ -1509,11 +1547,41 @@ export default function Services() {
               <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
               <a href="#" className="hover:text-foreground transition-colors">Contact Support</a>
               <a href="#" className="hover:text-foreground transition-colors">Refund Policy</a>
+              <a 
+                href="https://stats.uptimerobot.com/stevray-stealthforge" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="hover:text-foreground transition-colors flex items-center gap-1.5"
+                data-testid="link-status-page"
+              >
+                <span className={`w-2 h-2 rounded-full ${
+                  healthStatus?.status === "healthy" 
+                    ? "bg-green-500" 
+                    : healthStatus 
+                      ? "bg-yellow-500"
+                      : "bg-muted-foreground"
+                }`} />
+                System Status
+              </a>
             </nav>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Shield className="w-4 h-4" />
                 <span>Secure Payments</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="text-uptime">
+                <Activity className={`w-4 h-4 ${
+                  healthStatus?.status === "healthy" 
+                    ? "text-green-500" 
+                    : healthStatus 
+                      ? "text-yellow-500" 
+                      : "text-muted-foreground"
+                }`} />
+                <span>
+                  {healthStatus?.uptimeFormatted 
+                    ? `Up: ${healthStatus.uptimeFormatted}` 
+                    : "Checking..."}
+                </span>
               </div>
             </div>
           </div>

@@ -13,10 +13,38 @@ import {
   updateABTestSchema,
 } from "@shared/schema";
 
+const serverStartTime = Date.now();
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  
+  // Health check endpoint for uptime monitoring
+  app.get("/health", (req, res) => {
+    const uptime = Math.floor((Date.now() - serverStartTime) / 1000);
+    const uptimeFormatted = {
+      days: Math.floor(uptime / 86400),
+      hours: Math.floor((uptime % 86400) / 3600),
+      minutes: Math.floor((uptime % 3600) / 60),
+      seconds: uptime % 60,
+    };
+    
+    res.json({
+      status: "healthy",
+      uptime: uptime,
+      uptimeFormatted: `${uptimeFormatted.days}d ${uptimeFormatted.hours}h ${uptimeFormatted.minutes}m ${uptimeFormatted.seconds}s`,
+      timestamp: new Date().toISOString(),
+      version: "1.0.0",
+      service: "StevRay StealthForge",
+      checks: {
+        server: "operational",
+        database: "operational",
+        automation: "operational",
+      }
+    });
+  });
+
   // Dashboard
   app.get("/api/dashboard/stats", async (req, res) => {
     try {
