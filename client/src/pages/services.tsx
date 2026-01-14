@@ -272,6 +272,7 @@ export default function Services() {
             <nav className="hidden md:flex items-center gap-6 text-sm">
               <a href="#services" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-services">Services</a>
               <a href="#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-how-it-works">How It Works</a>
+              <a href="#payment" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-payment">Payment</a>
               <a href="#testimonials" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-testimonials">Reviews</a>
               <a href="#faq" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-faq">FAQ</a>
             </nav>
@@ -280,7 +281,12 @@ export default function Services() {
                 <Headphones className="w-4 h-4" />
                 <span className="hidden sm:inline">Support</span>
               </Button>
-              <Button size="sm" className="gap-2" data-testid="button-get-started">
+              <Button 
+                size="sm" 
+                className="gap-2" 
+                onClick={() => document.getElementById('payment')?.scrollIntoView({ behavior: 'smooth' })}
+                data-testid="button-get-started"
+              >
                 <Sparkles className="w-4 h-4" />
                 Get Started
               </Button>
@@ -415,10 +421,23 @@ export default function Services() {
                           </li>
                         ))}
                       </ul>
-                      <Button className="w-full gap-2" data-testid={`button-learn-more-${service.id}`}>
-                        Learn More
-                        <ArrowRight className="w-4 h-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button 
+                          variant="outline" 
+                          className="flex-1"
+                          data-testid={`button-learn-more-${service.id}`}
+                        >
+                          Details
+                        </Button>
+                        <Button 
+                          className="flex-1 gap-1"
+                          onClick={() => document.getElementById('payment')?.scrollIntoView({ behavior: 'smooth' })}
+                          data-testid={`button-buy-${service.id}`}
+                        >
+                          Buy Now
+                          <ArrowRight className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
@@ -484,7 +503,11 @@ export default function Services() {
                           </li>
                         ))}
                       </ul>
-                      <Button className="w-full gap-2" data-testid={`button-get-${service.id}`}>
+                      <Button 
+                        className="w-full gap-2" 
+                        onClick={() => document.getElementById('payment')?.scrollIntoView({ behavior: 'smooth' })}
+                        data-testid={`button-get-${service.id}`}
+                      >
                         Get Started
                         <ArrowRight className="w-4 h-4" />
                       </Button>
@@ -538,7 +561,13 @@ export default function Services() {
                           </div>
                         </td>
                         <td className="p-4 text-right">
-                          <Button size="sm" data-testid={`button-select-${service.id}`}>Select</Button>
+                          <Button 
+                            size="sm" 
+                            onClick={() => document.getElementById('payment')?.scrollIntoView({ behavior: 'smooth' })}
+                            data-testid={`button-select-${service.id}`}
+                          >
+                            Select
+                          </Button>
                         </td>
                       </tr>
                     ))}
@@ -584,39 +613,88 @@ export default function Services() {
           </div>
         </section>
 
-        <section className="py-12 space-y-6">
+        <section id="payment" className="py-12 space-y-6">
           <div className="text-center space-y-2">
+            <Badge variant="secondary" className="gap-1">
+              <Shield className="w-3 h-3" />
+              Secure Checkout
+            </Badge>
             <h2 className="text-2xl font-semibold">Secure Payment Options</h2>
             <p className="text-muted-foreground">Fast, secure checkout with your preferred payment method</p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-            <Card className="border-2 border-blue-200 dark:border-blue-900 hover-elevate">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="p-4 rounded-md bg-blue-600 text-white">
-                  <SiPaypal className="w-8 h-8" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            <Card className="border-2 border-blue-200 dark:border-blue-900">
+              <CardContent className="p-6 space-y-4">
+                <div className="flex items-center gap-4">
+                  <div className="p-4 rounded-md bg-blue-600 text-white">
+                    <SiPaypal className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-lg">PayPal</p>
+                    <p className="text-sm text-muted-foreground">
+                      Secure checkout with PayPal account or guest payment
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-lg">PayPal</p>
-                  <p className="text-sm text-muted-foreground">
-                    Secure checkout with PayPal account or guest payment
+                <div className="space-y-2">
+                  <Button 
+                    className="w-full gap-2 bg-blue-600 hover:bg-blue-700"
+                    onClick={() => window.open('https://www.paypal.com/checkoutnow', '_blank')}
+                    data-testid="button-pay-paypal"
+                  >
+                    <SiPaypal className="w-5 h-5" />
+                    Pay with PayPal
+                  </Button>
+                  <p className="text-xs text-center text-muted-foreground">
+                    You'll be redirected to PayPal to complete your payment
                   </p>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-2 border-gray-200 dark:border-gray-700 hover-elevate">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="p-4 rounded-md bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-800">
-                  <SiGooglepay className="w-8 h-8" />
+            <Card className="border-2 border-gray-200 dark:border-gray-700">
+              <CardContent className="p-6 space-y-4">
+                <div className="flex items-center gap-4">
+                  <div className="p-4 rounded-md bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-800">
+                    <SiGooglepay className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-lg">Google Wallet</p>
+                    <p className="text-sm text-muted-foreground">
+                      Fast one-tap payments with saved cards
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-lg">Google Wallet</p>
-                  <p className="text-sm text-muted-foreground">
-                    Fast one-tap payments with saved cards
+                <div className="space-y-2">
+                  <Button 
+                    className="w-full gap-2 bg-gray-800 hover:bg-gray-900 dark:bg-gray-100 dark:hover:bg-gray-200 dark:text-gray-900"
+                    onClick={() => window.open('https://pay.google.com', '_blank')}
+                    data-testid="button-pay-google"
+                  >
+                    <SiGooglepay className="w-5 h-5" />
+                    Pay with Google
+                  </Button>
+                  <p className="text-xs text-center text-muted-foreground">
+                    You'll be redirected to Google Pay to complete your payment
                   </p>
                 </div>
               </CardContent>
             </Card>
+          </div>
+          
+          <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground pt-4">
+            <div className="flex items-center gap-2">
+              <Shield className="w-4 h-4 text-green-500" />
+              <span>256-bit SSL Encryption</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span>PCI Compliant</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-green-500" />
+              <span>Instant Confirmation</span>
+            </div>
           </div>
         </section>
 
@@ -720,13 +798,25 @@ export default function Services() {
                 Start building your success story today.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4">
-                <Button size="lg" variant="secondary" className="gap-2" data-testid="button-cta-browse">
+                <Button 
+                  size="lg" 
+                  variant="secondary" 
+                  className="gap-2" 
+                  onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
+                  data-testid="button-cta-browse"
+                >
                   Browse Services
                   <ArrowRight className="w-4 h-4" />
                 </Button>
-                <Button size="lg" variant="outline" className="gap-2 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10" data-testid="button-cta-contact">
-                  <MessageCircle className="w-4 h-4" />
-                  Talk to Sales
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="gap-2 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10" 
+                  onClick={() => document.getElementById('payment')?.scrollIntoView({ behavior: 'smooth' })}
+                  data-testid="button-cta-contact"
+                >
+                  <CreditCard className="w-4 h-4" />
+                  Pay Now
                 </Button>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-4 pt-4 text-sm text-primary-foreground/70">
