@@ -271,7 +271,6 @@ export default function Services() {
             </div>
             <nav className="hidden md:flex items-center gap-6 text-sm">
               <a href="#services" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-services">Services</a>
-              <a href="#how-it-works" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-how-it-works">How It Works</a>
               <a href="#payment" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-payment">Payment</a>
               <a href="#testimonials" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-testimonials">Reviews</a>
               <a href="#faq" className="text-muted-foreground hover:text-foreground transition-colors" data-testid="link-faq">FAQ</a>
@@ -576,41 +575,6 @@ export default function Services() {
               </div>
             </TabsContent>
           </Tabs>
-        </section>
-
-        <section id="how-it-works" className="py-16 space-y-8">
-          <div className="text-center space-y-2">
-            <Badge variant="secondary" className="gap-1">
-              <BookOpen className="w-3 h-3" />
-              Getting Started
-            </Badge>
-            <h2 className="text-3xl font-semibold">How It Works</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              Get up and running in minutes with our simple 4-step process
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {howItWorks.map((step, index) => (
-              <Card key={step.step} className="relative" data-testid={`card-step-${step.step}`}>
-                <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
-                  {step.step}
-                </div>
-                <CardContent className="pt-8 pb-6 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-                    <step.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="font-semibold">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground">{step.description}</p>
-                </CardContent>
-                {index < howItWorks.length - 1 && (
-                  <div className="hidden lg:block absolute top-1/2 -right-3 transform -translate-y-1/2">
-                    <ArrowRight className="w-6 h-6 text-muted-foreground" />
-                  </div>
-                )}
-              </Card>
-            ))}
-          </div>
         </section>
 
         <section id="payment" className="py-12 space-y-6">
